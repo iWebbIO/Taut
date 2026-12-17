@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/taut-format",
+    "crates/taut-router",
+    "crates/taut-compiler",
+    "crates/taut-runtime",
+    "crates/taut-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/iWebbIO/Taut"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+warnings = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }

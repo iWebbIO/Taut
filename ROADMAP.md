@@ -5,7 +5,7 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 ## Phase 0: Foundation & Guardrails
 
 - [x] **M0.1 — Repository Foundation & CI Gates**: Add `SPEC.md`, `CONTRIBUTING.md`, `ROADMAP.md`, `.gitignore`, GitHub Actions CI workflow (`.github/workflows/ci.yml`), and repository integrity validator (`scripts/verify_repo.py` + unit tests).
-- [ ] **M0.2 — Zero-Dependency Rust Workspace Skeleton**: Initialize Cargo workspace (`Cargo.toml`) with crates `taut-format`, `taut-router`, `taut-compiler`, `taut-runtime`, and `taut-cli`, enforcing `#![forbid(unsafe_code)]`, `#![deny(warnings)]`, and baseline smoke tests passing `fmt`, `clippy -D warnings`, and `cargo test`.
+- [x] **M0.2 — Zero-Dependency Rust Workspace Skeleton**: Initialize Cargo workspace (`Cargo.toml`) with crates `taut-format`, `taut-router`, `taut-compiler`, `taut-runtime`, and `taut-cli`, enforcing `#![forbid(unsafe_code)]`, `#![deny(warnings)]`, and baseline smoke tests passing `fmt`, `clippy -D warnings`, and `cargo test`.
 
 ## Phase 1: `.taut` Binary Bundle Format (`taut-format`)
 

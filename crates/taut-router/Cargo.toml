@@ -1,0 +1,14 @@
+[package]
+name = "taut-router"
+description = "Zero-token local quantized routing engine for Taut bundles"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+taut-format = { path = "../taut-format" }
+
+[lints]
+workspace = true

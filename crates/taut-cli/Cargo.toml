@@ -1,0 +1,21 @@
+[package]
+name = "taut-cli"
+description = "Command-line interface for compiling, inspecting, routing, and running .taut bundles"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "taut"
+path = "src/main.rs"
+
+[dependencies]
+taut-compiler = { path = "../taut-compiler" }
+taut-format = { path = "../taut-format" }
+taut-router = { path = "../taut-router" }
+taut-runtime = { path = "../taut-runtime" }
+
+[lints]
+workspace = true
