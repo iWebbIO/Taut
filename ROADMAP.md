@@ -1,0 +1,40 @@
+# Taut Roadmap
+
+Each milestone is scoped as an atomic ~1-hour engineering increment with clear acceptance criteria and automated test gates. Pick the highest-priority unblocked `[ ]` item that is not already covered by an open PR or active branch.
+
+## Phase 0: Foundation & Guardrails
+
+- [x] **M0.1 — Repository Foundation & CI Gates**: Add `SPEC.md`, `CONTRIBUTING.md`, `ROADMAP.md`, `.gitignore`, GitHub Actions CI workflow (`.github/workflows/ci.yml`), and repository integrity validator (`scripts/verify_repo.py` + unit tests).
+- [ ] **M0.2 — Zero-Dependency Rust Workspace Skeleton**: Initialize Cargo workspace (`Cargo.toml`) with crates `taut-format`, `taut-router`, `taut-compiler`, `taut-runtime`, and `taut-cli`, enforcing `#![forbid(unsafe_code)]`, `#![deny(warnings)]`, and baseline smoke tests passing `fmt`, `clippy -D warnings`, and `cargo test`.
+
+## Phase 1: `.taut` Binary Bundle Format (`taut-format`)
+
+- [ ] **M1.1 — Header, Section Directory & CRC32 Codec**: Implement little-endian v1 `Header`, `SectionEntry`, IEEE CRC32 checksum calculation, and strict bounds/version/corruption validation with comprehensive unit tests.
+- [ ] **M1.2 — Micro-Prompt Shard & Scoped Tool Registry Codec**: Implement binary serialization/deserialization for `ShardTable` (enforcing 30–80 token budget metadata) and `ToolRegistry` (compact tool schemas + side-effect flags).
+- [ ] **M1.3 — Quantized Vector Index & State-Machine Graph Codec**: Implement binary encoding/decoding for `int8` quantized routing vectors (`scale`, `target_node_id`, `min_confidence`, `priority`) and deterministic `Graph` nodes/transitions/escape policies.
+- [ ] **M1.4 — Full `.taut` Bundle Reader/Writer & Round-Trip Tests**: Assemble the unified `TautBundle` encoder/decoder with section-level and file-level checksum verification and deterministic round-trip/corruption test suites.
+
+## Phase 2: Zero-Token Local Router (`taut-router`)
+
+- [ ] **M2.1 — Deterministic Local Feature Encoder & `int8` Quantizer**: Implement a zero-dependency deterministic local text vectorizer (character/word n-gram feature hashing with L2 normalization) and symmetric `int8` quantizer.
+- [ ] **M2.2 — Millisecond Quantized Routing Engine**: Implement fast `int8` dot-product/cosine scoring against `TautBundle` vector tables, top-k ranking, confidence-threshold gating, ambiguity margin checks, and escape-hatch signaling.
+- [ ] **M2.3 — Hierarchical Sub-Rule Routing & Latency Tests**: Support node-scoped sub-rule routing tables and add deterministic accuracy/latency regression tests proving millisecond local routing with 0 LLM tokens.
+
+## Phase 3: Compiler & Graph/Vector Merger (`taut-compiler`)
+
+- [ ] **M3.1 — Declarative Skill Manifest Parser**: Implement a zero-dependency parser for `.taut.toml` skill manifests (metadata, triggers, micro-prompt shards, scoped tools, state nodes, transitions, and escape policies) with line-numbered diagnostics.
+- [ ] **M3.2 — Static Graph & Budget Validator**: Enforce all `SPEC.md` compile-time invariants: shard token budget (30–80 tokens), max 1–3 tools per node, valid tool/shard references, unreachable node detection, and unbounded cycle warnings/errors.
+- [ ] **M3.3 — Graph & Vector Merger with Collision Resolution**: Implement multi-skill graph merging with namespace isolation, explicit hook merging, and cosine-similarity trigger collision detection (> 0.92 threshold) with actionable compiler errors.
+- [ ] **M3.4 — End-to-End Compiler Pipeline & Golden Fixtures**: Wire `parse -> validate -> merge -> quantize -> emit .taut` with deterministic binary output and golden fixture tests.
+
+## Phase 4: Deterministic Runtime Harness (`taut-runtime`)
+
+- [ ] **M4.1 — Deterministic State-Machine Executor & `CoProcessor` Trait**: Implement the core execution loop, typed state registers, pluggable `CoProcessor` trait, and a deterministic mock driver for offline testing.
+- [ ] **M4.2 — JIT Micro-Prompt Assembler & Dynamic Context Pruner**: Build the per-node context builder (injecting only the active 30–80 token shard + 1–3 valid tools + declared register reads) and prove immediate pruning of raw intermediate tool outputs across state transitions.
+- [ ] **M4.3 — Escape-Hatch Controller & Structured Trace Log**: Implement bounded retry/fallback escalation to broader LLM reasoning on low routing confidence or unexpected tool/schema failure, plus a structured execution trace recording token budgets and pruning savings.
+
+## Phase 5: CLI & End-to-End Verification (`taut-cli`)
+
+- [ ] **M5.1 — `taut compile`, `taut merge`, and `taut inspect` Commands**: Build CLI subcommands to compile skill sources into `.taut` bundles, merge bundles, and print human-readable size, shard-token, tool-scope, and collision reports.
+- [ ] **M5.2 — `taut route` & `taut run` Commands**: Add CLI commands for local zero-token routing diagnostics and deterministic harness execution with context-token savings comparison against legacy `SKILL.md`/MCP dumps.
+- [ ] **M5.3 — Reference Multi-Skill Example & Integration Suite**: Ship a multi-skill reference example compiled into a single `.taut` bundle with end-to-end integration tests verifying zero idle context overhead and deterministic execution.

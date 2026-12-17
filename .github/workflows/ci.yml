@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  repo-integrity:
+    name: Repo Integrity & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run repository integrity checks
+        run: python3 scripts/verify_repo.py
+
+      - name: Run repository integrity unit tests
+        run: python3 -m unittest discover -s tests -v
+
+  rust-gates:
+    name: Rust Build, Lint & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for Cargo workspace
+        id: cargo_check
+        run: |
+          if [ -f Cargo.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Rust toolchain
+        if: steps.cargo_check.outputs.exists == 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        if: steps.cargo_check.outputs.exists == 'true'
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy (warnings as errors)
+        if: steps.cargo_check.outputs.exists == 'true'
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests (warnings as errors)
+        if: steps.cargo_check.outputs.exists == 'true'
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo test --workspace --all-targets
