@@ -1,7 +1,15 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
-//! Binary `.taut` single-file skill bundle format definitions and core invariants.
+//! Binary `.taut` single-file skill bundle format definitions, codecs, and core invariants.
+
+pub mod container;
+pub mod crc32;
+pub mod error;
+
+pub use container::{encode_container, BundleContainer, Header, SectionEntry, SectionInput};
+pub use crc32::crc32;
+pub use error::FormatError;
 
 /// Four-byte ASCII magic header (`TAUT`) for `.taut` v1 bundles.
 pub const MAGIC: [u8; 4] = *b"TAUT";
@@ -17,6 +25,9 @@ pub const HEADER_SIZE: usize = 32;
 
 /// Fixed byte length of each section directory entry.
 pub const SECTION_ENTRY_SIZE: usize = 24;
+
+/// Fixed byte length of the trailing whole-file CRC32 footer.
+pub const FOOTER_SIZE: usize = 4;
 
 /// Minimum recommended token budget for a standard JIT micro-prompt shard.
 pub const MIN_SHARD_TOKENS: u16 = 30;
@@ -72,6 +83,7 @@ mod tests {
         assert_eq!(FORMAT_VERSION_MINOR, 0);
         assert_eq!(HEADER_SIZE, 32);
         assert_eq!(SECTION_ENTRY_SIZE, 24);
+        assert_eq!(FOOTER_SIZE, 4);
         assert_eq!(MIN_SHARD_TOKENS, 30);
         assert_eq!(MAX_SHARD_TOKENS, 80);
         assert_eq!(MIN_TOOLS_PER_NODE, 1);

@@ -9,7 +9,7 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 1: `.taut` Binary Bundle Format (`taut-format`)
 
-- [ ] **M1.1 — Header, Section Directory & CRC32 Codec**: Implement little-endian v1 `Header`, `SectionEntry`, IEEE CRC32 checksum calculation, and strict bounds/version/corruption validation with comprehensive unit tests.
+- [x] **M1.1 — Header, Section Directory & CRC32 Codec**: Implement little-endian v1 `Header`, `SectionEntry`, IEEE CRC32 checksum calculation, and strict bounds/version/corruption validation with comprehensive unit tests.
 - [ ] **M1.2 — Micro-Prompt Shard & Scoped Tool Registry Codec**: Implement binary serialization/deserialization for `ShardTable` (enforcing 30–80 token budget metadata) and `ToolRegistry` (compact tool schemas + side-effect flags).
 - [ ] **M1.3 — Quantized Vector Index & State-Machine Graph Codec**: Implement binary encoding/decoding for `int8` quantized routing vectors (`scale`, `target_node_id`, `min_confidence`, `priority`) and deterministic `Graph` nodes/transitions/escape policies.
 - [ ] **M1.4 — Full `.taut` Bundle Reader/Writer & Round-Trip Tests**: Assemble the unified `TautBundle` encoder/decoder with section-level and file-level checksum verification and deterministic round-trip/corruption test suites.
