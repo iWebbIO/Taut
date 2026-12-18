@@ -6,10 +6,14 @@
 pub mod container;
 pub mod crc32;
 pub mod error;
+pub mod shards;
+pub mod tools;
 
 pub use container::{encode_container, BundleContainer, Header, SectionEntry, SectionInput};
 pub use crc32::crc32;
 pub use error::FormatError;
+pub use shards::{ShardRecord, ShardTable, SHARD_FLAG_MINIMAL_GUARD};
+pub use tools::{SideEffectClass, ToolRecord, ToolRegistry};
 
 /// Four-byte ASCII magic header (`TAUT`) for `.taut` v1 bundles.
 pub const MAGIC: [u8; 4] = *b"TAUT";
@@ -101,5 +105,57 @@ mod tests {
         assert_eq!(SectionKind::from_u16(5), Some(SectionKind::Graph));
         assert_eq!(SectionKind::from_u16(0), None);
         assert_eq!(SectionKind::from_u16(99), None);
+    }
+
+    #[test]
+    fn shard_table_and_tool_registry_round_trip_inside_bundle_container() {
+        let shards = ShardTable::new(vec![
+            ShardRecord::standard(
+                100,
+                48,
+                "Parse target repository and call fetch_open_prs to check for collisions.",
+            )
+            .unwrap(),
+            ShardRecord::minimal_guard(101, 14, "Abort if a matching PR already exists.").unwrap(),
+        ])
+        .unwrap();
+        let tools = ToolRegistry::new(vec![ToolRecord::new(
+            1,
+            "fetch_open_prs",
+            br#"{"repo":"string"}"#.to_vec(),
+            SideEffectClass::ReadOnly,
+        )
+        .unwrap()])
+        .unwrap();
+
+        let shard_bytes = shards.encode().unwrap();
+        let tool_bytes = tools.encode().unwrap();
+
+        let bundle = encode_container(
+            128,
+            1,
+            &[
+                SectionInput {
+                    kind: SectionKind::Shards,
+                    item_count: shards.item_count().unwrap(),
+                    payload: &shard_bytes,
+                },
+                SectionInput {
+                    kind: SectionKind::Tools,
+                    item_count: tools.item_count().unwrap(),
+                    payload: &tool_bytes,
+                },
+            ],
+        )
+        .unwrap();
+
+        let parsed = BundleContainer::parse(&bundle).unwrap();
+        let (shard_entry, parsed_shard_bytes) = parsed.section(SectionKind::Shards).unwrap();
+        assert_eq!(shard_entry.item_count, 2);
+        assert_eq!(ShardTable::decode(parsed_shard_bytes).unwrap(), shards);
+
+        let (tool_entry, parsed_tool_bytes) = parsed.section(SectionKind::Tools).unwrap();
+        assert_eq!(tool_entry.item_count, 1);
+        assert_eq!(ToolRegistry::decode(parsed_tool_bytes).unwrap(), tools);
     }
 }
