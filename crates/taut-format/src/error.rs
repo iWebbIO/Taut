@@ -23,6 +23,8 @@ pub enum FormatError {
     NonZeroSectionFlags(u16),
     /// Duplicate section kind appeared in the section directory.
     DuplicateSectionKind(SectionKind),
+    /// A required section was missing from the `.taut` bundle container.
+    MissingSection(SectionKind),
     /// Header `payload_size` did not match the actual file payload length.
     InvalidPayloadSize {
         header_payload_size: u32,
@@ -58,6 +60,10 @@ pub enum FormatError {
     LengthOverflow,
     /// A byte sequence expected to be UTF-8 failed UTF-8 validation.
     InvalidUtf8 { section: SectionKind },
+    /// A metadata identifier field was empty or contained whitespace.
+    InvalidMetadataField { field: &'static str },
+    /// Metadata listed the same source skill name more than once.
+    DuplicateSkillName(String),
     /// Micro-prompt shard contained unknown or reserved flag bits.
     InvalidShardFlags { shard_id: u32, flags: u16 },
     /// Micro-prompt shard token count violated the spec budget.
@@ -85,6 +91,8 @@ pub enum FormatError {
     DuplicateToolName(String),
     /// Vector index declared `vector_dim == 0`.
     ZeroVectorDimension,
+    /// Header `vector_dim` did not match the `VectorIndex` section's `vector_dim`.
+    HeaderVectorDimMismatch { header_dim: u16, index_dim: u16 },
     /// Quantized vector length did not match the index's `vector_dim`.
     VectorDimensionMismatch { expected: u16, actual: usize },
     /// Vector `scale` factor was non-finite or not strictly positive.
@@ -120,6 +128,16 @@ pub enum FormatError {
         from_node_id: u32,
         target_node_id: u32,
     },
+    /// Bundle `entry_node_id` did not exist in the state graph.
+    MissingEntryNode(u32),
+    /// A graph node referenced a `shard_id` not present in the shard table.
+    UnknownShardReference { node_id: u32, shard_id: u32 },
+    /// A graph node referenced a `tool_id` not present in the tool registry.
+    UnknownToolReference { node_id: u32, tool_id: u32 },
+    /// A routing vector targeted a `node_id` not present in the state graph.
+    UnknownVectorTargetNode { target_node_id: u32 },
+    /// A scoped routing vector referenced a `scope_node_id` not present in the state graph.
+    UnknownVectorScopeNode { scope_node_id: u32 },
 }
 
 impl fmt::Display for FormatError {
@@ -166,6 +184,9 @@ impl fmt::Display for FormatError {
             }
             Self::DuplicateSectionKind(kind) => {
                 write!(f, "duplicate section kind in directory: {kind:?}")
+            }
+            Self::MissingSection(kind) => {
+                write!(f, "required section {kind:?} is missing from .taut bundle")
             }
             Self::InvalidPayloadSize {
                 header_payload_size,
@@ -222,6 +243,15 @@ impl fmt::Display for FormatError {
             Self::InvalidUtf8 { section } => {
                 write!(f, "invalid UTF-8 string in section {section:?}")
             }
+            Self::InvalidMetadataField { field } => {
+                write!(
+                    f,
+                    "metadata field '{field}' must be non-empty and contain no whitespace"
+                )
+            }
+            Self::DuplicateSkillName(name) => {
+                write!(f, "duplicate skill name in bundle metadata: {name}")
+            }
             Self::InvalidShardFlags { shard_id, flags } => {
                 write!(f, "shard {shard_id} has unsupported flags {flags:#x}")
             }
@@ -268,6 +298,15 @@ impl fmt::Display for FormatError {
             }
             Self::ZeroVectorDimension => {
                 write!(f, "vector_dim must be greater than zero")
+            }
+            Self::HeaderVectorDimMismatch {
+                header_dim,
+                index_dim,
+            } => {
+                write!(
+                    f,
+                    "header vector_dim {header_dim} does not match vector index dim {index_dim}"
+                )
             }
             Self::VectorDimensionMismatch { expected, actual } => {
                 write!(
@@ -349,6 +388,33 @@ impl fmt::Display for FormatError {
                 write!(
                     f,
                     "graph node {from_node_id} references unknown target node_id {target_node_id}"
+                )
+            }
+            Self::MissingEntryNode(node_id) => {
+                write!(f, "entry_node_id {node_id} does not exist in state graph")
+            }
+            Self::UnknownShardReference { node_id, shard_id } => {
+                write!(
+                    f,
+                    "graph node {node_id} references unknown shard_id {shard_id}"
+                )
+            }
+            Self::UnknownToolReference { node_id, tool_id } => {
+                write!(
+                    f,
+                    "graph node {node_id} references unknown tool_id {tool_id}"
+                )
+            }
+            Self::UnknownVectorTargetNode { target_node_id } => {
+                write!(
+                    f,
+                    "routing vector references unknown target_node_id {target_node_id}"
+                )
+            }
+            Self::UnknownVectorScopeNode { scope_node_id } => {
+                write!(
+                    f,
+                    "scoped routing vector references unknown scope_node_id {scope_node_id}"
                 )
             }
         }
