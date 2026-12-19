@@ -11,7 +11,7 @@ const WEIGHT_WORD_UNIGRAM: f32 = 2.0;
 const WEIGHT_WORD_BIGRAM: f32 = 1.5;
 const WEIGHT_CHAR_TRIGRAM: f32 = 0.75;
 
-/// Errors returned by the local feature encoder and symmetric `int8` quantizer.
+/// Errors returned by the local feature encoder, quantizer, and routing engine.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RouterError {
     /// Encoder or vector dimension was zero.
@@ -22,6 +22,8 @@ pub enum RouterError {
     NonFiniteInput,
     /// Two vectors compared for similarity had different dimensions.
     DimensionMismatch { expected: usize, actual: usize },
+    /// Configured ambiguity margin was non-finite or outside `[0.0, 1.0]`.
+    InvalidAmbiguityMargin,
 }
 
 impl fmt::Display for RouterError {
@@ -35,6 +37,9 @@ impl fmt::Display for RouterError {
                     f,
                     "vector dimension mismatch: expected {expected}, got {actual}"
                 )
+            }
+            Self::InvalidAmbiguityMargin => {
+                write!(f, "ambiguity margin must be finite and within [0.0, 1.0]")
             }
         }
     }
@@ -68,20 +73,33 @@ impl QuantizedVector {
     /// Computes the approximate cosine similarity between two quantized unit vectors
     /// using an integer `i32` dot product followed by scale multiplication.
     pub fn quantized_dot(&self, other: &Self) -> Result<f32, RouterError> {
-        if self.values.len() != other.values.len() {
-            return Err(RouterError::DimensionMismatch {
-                expected: self.values.len(),
-                actual: other.values.len(),
-            });
-        }
-        let acc: i32 = self
-            .values
-            .iter()
-            .zip(other.values.iter())
-            .map(|(&a, &b)| i32::from(a) * i32::from(b))
-            .sum();
-        Ok((acc as f32 * self.scale * other.scale).clamp(-1.0, 1.0))
+        quantized_dot_slices(&self.values, self.scale, &other.values, other.scale)
     }
+}
+
+/// Computes the approximate cosine similarity between two symmetric `int8` quantized
+/// unit vectors represented as raw slices and positive scale factors.
+pub fn quantized_dot_slices(
+    lhs: &[i8],
+    lhs_scale: f32,
+    rhs: &[i8],
+    rhs_scale: f32,
+) -> Result<f32, RouterError> {
+    if lhs.len() != rhs.len() {
+        return Err(RouterError::DimensionMismatch {
+            expected: lhs.len(),
+            actual: rhs.len(),
+        });
+    }
+    if !lhs_scale.is_finite() || !rhs_scale.is_finite() {
+        return Err(RouterError::NonFiniteInput);
+    }
+    let acc: i32 = lhs
+        .iter()
+        .zip(rhs.iter())
+        .map(|(&a, &b)| i32::from(a) * i32::from(b))
+        .sum();
+    Ok((acc as f32 * lhs_scale * rhs_scale).clamp(-1.0, 1.0))
 }
 
 /// Zero-dependency, deterministic local text feature encoder.
