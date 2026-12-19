@@ -1,5 +1,5 @@
 use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use taut_format::{TautBundle, VectorEntry, VectorIndex};
 
@@ -9,6 +9,9 @@ use crate::{local_routing_llm_tokens, EscapeReason, RouteDecision};
 /// Default minimum score separation required between top-1 and top-2 equal-priority
 /// target nodes before routing deterministically instead of escalating.
 pub const DEFAULT_AMBIGUITY_MARGIN: f32 = 0.05;
+
+/// Default maximum hierarchical sub-rule hops permitted in a single local routing pass.
+pub const MAX_HIERARCHY_DEPTH: usize = 8;
 
 /// Configuration governing deterministic local routing gates.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -58,14 +61,34 @@ pub struct RouteCandidate {
     pub entry_index: usize,
 }
 
-/// Structured trace of a single zero-token local routing evaluation.
+/// Structured trace of a single-level zero-token local routing evaluation.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RouteTrace {
-    /// Final routing decision (deterministic node match or escape hatch).
+    /// Final routing decision for this scope (deterministic node match or escape hatch).
     pub decision: RouteDecision,
-    /// Ranked top-k distinct target node candidates.
+    /// Ranked top-k distinct target node candidates within this scope.
     pub candidates: Vec<RouteCandidate>,
     /// LLM prompt tokens consumed by routing (always `0`).
+    pub llm_tokens_used: usize,
+}
+
+/// Single hop recorded during hierarchical root-to-sub-rule routing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RouteHop {
+    /// Scope evaluated in this hop (`None` = root router, `Some(node_id)` = node sub-rules).
+    pub scope_node_id: Option<u32>,
+    /// Detailed trace of this scope's evaluation.
+    pub trace: RouteTrace,
+}
+
+/// Full trace of a hierarchical local routing traversal across root and node-scoped sub-rules.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HierarchicalRouteTrace {
+    /// Final decision reached after descending all applicable sub-rule tables.
+    pub final_decision: RouteDecision,
+    /// Ordered sequence of routing hops starting from the root scope (`None`).
+    pub hops: Vec<RouteHop>,
+    /// Total LLM prompt tokens consumed across all hops (always `0`).
     pub llm_tokens_used: usize,
 }
 
@@ -117,6 +140,14 @@ impl<'a> QuantizedRouter<'a> {
         self.encoder
     }
 
+    /// Returns `true` if the vector index contains at least one sub-rule scoped to `scope_node_id`.
+    pub fn has_sub_rules(&self, scope_node_id: u32) -> bool {
+        self.index
+            .entries()
+            .iter()
+            .any(|e| e.scope_node_id == Some(scope_node_id))
+    }
+
     /// Scores a single [`VectorEntry`] against a pre-encoded [`QuantizedVector`].
     pub fn score_entry(query: &QuantizedVector, entry: &VectorEntry) -> Result<f32, RouterError> {
         quantized_dot_slices(&query.values, query.scale, &entry.values, entry.scale)
@@ -138,7 +169,30 @@ impl<'a> QuantizedRouter<'a> {
         query: &QuantizedVector,
         k: usize,
     ) -> Result<Vec<RouteCandidate>, RouterError> {
-        let mut ranked = self.rank_root_candidates(query)?;
+        let mut ranked = self.rank_scoped_candidates(None, query)?;
+        ranked.truncate(k);
+        Ok(ranked)
+    }
+
+    /// Ranks up to `k` distinct sub-rule target nodes scoped under `scope_node_id`.
+    pub fn top_k_scoped(
+        &self,
+        scope_node_id: u32,
+        query_text: &str,
+        k: usize,
+    ) -> Result<Vec<RouteCandidate>, RouterError> {
+        let query = self.encoder.encode_quantized(query_text);
+        self.top_k_scoped_vector(scope_node_id, &query, k)
+    }
+
+    /// Ranks up to `k` distinct sub-rule target nodes scoped under `scope_node_id`.
+    pub fn top_k_scoped_vector(
+        &self,
+        scope_node_id: u32,
+        query: &QuantizedVector,
+        k: usize,
+    ) -> Result<Vec<RouteCandidate>, RouterError> {
+        let mut ranked = self.rank_scoped_candidates(Some(scope_node_id), query)?;
         ranked.truncate(k);
         Ok(ranked)
     }
@@ -148,7 +202,7 @@ impl<'a> QuantizedRouter<'a> {
         Ok(self.route_with_trace(query_text, 2)?.decision)
     }
 
-    /// Routes `query_text` and returns a [`RouteTrace`] including up to `top_k` candidates.
+    /// Routes `query_text` against root-level vectors and returns a [`RouteTrace`].
     pub fn route_with_trace(
         &self,
         query_text: &str,
@@ -158,13 +212,114 @@ impl<'a> QuantizedRouter<'a> {
         self.route_vector_with_trace(&query, top_k)
     }
 
-    /// Routes a pre-quantized query vector and returns a full [`RouteTrace`].
+    /// Routes a pre-quantized vector against root-level vectors and returns a [`RouteTrace`].
     pub fn route_vector_with_trace(
         &self,
         query: &QuantizedVector,
         top_k: usize,
     ) -> Result<RouteTrace, RouterError> {
-        let mut ranked = self.rank_root_candidates(query)?;
+        self.route_in_scope_vector(None, query, top_k)
+    }
+
+    /// Routes `query_text` against sub-rules scoped to `scope_node_id`.
+    pub fn route_scoped(
+        &self,
+        scope_node_id: u32,
+        query_text: &str,
+    ) -> Result<RouteDecision, RouterError> {
+        Ok(self
+            .route_scoped_with_trace(scope_node_id, query_text, 2)?
+            .decision)
+    }
+
+    /// Routes `query_text` against sub-rules scoped to `scope_node_id` with trace details.
+    pub fn route_scoped_with_trace(
+        &self,
+        scope_node_id: u32,
+        query_text: &str,
+        top_k: usize,
+    ) -> Result<RouteTrace, RouterError> {
+        let query = self.encoder.encode_quantized(query_text);
+        self.route_scoped_vector_with_trace(scope_node_id, &query, top_k)
+    }
+
+    /// Routes a pre-quantized vector against sub-rules scoped to `scope_node_id`.
+    pub fn route_scoped_vector_with_trace(
+        &self,
+        scope_node_id: u32,
+        query: &QuantizedVector,
+        top_k: usize,
+    ) -> Result<RouteTrace, RouterError> {
+        self.route_in_scope_vector(Some(scope_node_id), query, top_k)
+    }
+
+    /// Performs hierarchical routing starting at the root table and descending into
+    /// node-scoped sub-rule tables while matching nodes define sub-rules.
+    pub fn route_hierarchical(&self, query_text: &str) -> Result<RouteDecision, RouterError> {
+        Ok(self
+            .route_hierarchical_with_trace(query_text, 2)?
+            .final_decision)
+    }
+
+    /// Performs hierarchical routing with a full hop-by-hop [`HierarchicalRouteTrace`],
+    /// encoding `query_text` only once and guarding against cyclic scopes.
+    pub fn route_hierarchical_with_trace(
+        &self,
+        query_text: &str,
+        top_k: usize,
+    ) -> Result<HierarchicalRouteTrace, RouterError> {
+        let query = self.encoder.encode_quantized(query_text);
+        self.route_hierarchical_vector_with_trace(&query, top_k, MAX_HIERARCHY_DEPTH)
+    }
+
+    /// Performs hierarchical routing over a pre-quantized vector with an explicit hop cap.
+    pub fn route_hierarchical_vector_with_trace(
+        &self,
+        query: &QuantizedVector,
+        top_k: usize,
+        max_depth: usize,
+    ) -> Result<HierarchicalRouteTrace, RouterError> {
+        let mut hops = Vec::new();
+        let mut visited_scopes: HashSet<u32> = HashSet::new();
+        let mut current_scope: Option<u32> = None;
+
+        let max_hops = max_depth.max(1);
+        let final_decision = loop {
+            let trace = self.route_in_scope_vector(current_scope, query, top_k)?;
+            let decision = trace.decision;
+            hops.push(RouteHop {
+                scope_node_id: current_scope,
+                trace,
+            });
+
+            match decision {
+                RouteDecision::Matched { target_node_id, .. } => {
+                    if hops.len() >= max_hops
+                        || !self.has_sub_rules(target_node_id)
+                        || !visited_scopes.insert(target_node_id)
+                    {
+                        break decision;
+                    }
+                    current_scope = Some(target_node_id);
+                }
+                RouteDecision::EscapeHatch { .. } => break decision,
+            }
+        };
+
+        Ok(HierarchicalRouteTrace {
+            final_decision,
+            hops,
+            llm_tokens_used: local_routing_llm_tokens(),
+        })
+    }
+
+    fn route_in_scope_vector(
+        &self,
+        scope_node_id: Option<u32>,
+        query: &QuantizedVector,
+        top_k: usize,
+    ) -> Result<RouteTrace, RouterError> {
+        let mut ranked = self.rank_scoped_candidates(scope_node_id, query)?;
         let decision = evaluate_candidates(&ranked, self.config.ambiguity_margin);
         ranked.truncate(top_k);
         Ok(RouteTrace {
@@ -174,8 +329,9 @@ impl<'a> QuantizedRouter<'a> {
         })
     }
 
-    fn rank_root_candidates(
+    fn rank_scoped_candidates(
         &self,
+        scope_node_id: Option<u32>,
         query: &QuantizedVector,
     ) -> Result<Vec<RouteCandidate>, RouterError> {
         let expected_dim = usize::from(self.index.vector_dim());
@@ -190,7 +346,7 @@ impl<'a> QuantizedRouter<'a> {
         // triggers pointing to the same node never self-collide on ambiguity margin.
         let mut best_by_target: HashMap<u32, RouteCandidate> = HashMap::new();
         for (entry_index, entry) in self.index.entries().iter().enumerate() {
-            if entry.scope_node_id.is_some() {
+            if entry.scope_node_id != scope_node_id {
                 continue;
             }
             let score = Self::score_entry(query, entry)?;
@@ -269,6 +425,26 @@ mod tests {
     ) -> VectorEntry {
         let q = enc.encode_quantized(text);
         VectorEntry::new(target_node_id, q.scale, min_confidence, priority, q.values).unwrap()
+    }
+
+    fn make_scoped_entry(
+        enc: &FeatureEncoder,
+        scope_node_id: u32,
+        target_node_id: u32,
+        text: &str,
+        min_confidence: f32,
+        priority: u16,
+    ) -> VectorEntry {
+        let q = enc.encode_quantized(text);
+        VectorEntry::scoped(
+            scope_node_id,
+            target_node_id,
+            q.scale,
+            min_confidence,
+            priority,
+            q.values,
+        )
+        .unwrap()
     }
 
     fn sample_bundle(enc: &FeatureEncoder) -> TautBundle {
@@ -387,10 +563,16 @@ mod tests {
             }
         );
 
-        let q = enc.encode_quantized("scoped subrule only");
         let scoped_only = VectorIndex::new(
             64,
-            vec![VectorEntry::scoped(10, 11, q.scale, 0.3, 1, q.values).unwrap()],
+            vec![make_scoped_entry(
+                &enc,
+                10,
+                11,
+                "scoped subrule only",
+                0.3,
+                1,
+            )],
         )
         .unwrap();
         let scoped_router = QuantizedRouter::new(&scoped_only).unwrap();
@@ -400,6 +582,15 @@ mod tests {
                 reason: EscapeReason::EmptyIndex,
             }
         );
+        assert!(scoped_router.has_sub_rules(10));
+        assert!(!scoped_router.has_sub_rules(99));
+        match scoped_router
+            .route_scoped(10, "scoped subrule only")
+            .unwrap()
+        {
+            RouteDecision::Matched { target_node_id, .. } => assert_eq!(target_node_id, 11),
+            other => panic!("expected scoped match for node 11, got {other:?}"),
+        }
     }
 
     #[test]
@@ -460,6 +651,30 @@ mod tests {
         match prioritized_router.route(trigger).unwrap() {
             RouteDecision::Matched { target_node_id, .. } => assert_eq!(target_node_id, 200),
             other => panic!("expected priority override to match node 200, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn hierarchical_routing_terminates_safely_on_cyclic_scopes() {
+        let enc = FeatureEncoder::new(64).unwrap();
+        let trigger = "cyclic subrule dispatch";
+        let index = VectorIndex::new(
+            64,
+            vec![
+                make_entry(&enc, 1, trigger, 0.4, 1),
+                make_scoped_entry(&enc, 1, 2, trigger, 0.4, 1),
+                make_scoped_entry(&enc, 2, 1, trigger, 0.4, 1),
+            ],
+        )
+        .unwrap();
+        let router = QuantizedRouter::new(&index).unwrap();
+        let trace = router.route_hierarchical_with_trace(trigger, 2).unwrap();
+        assert_eq!(trace.llm_tokens_used, 0);
+        // Root -> 1 -> 2 -> 1 (cycle detected on 1, stops cleanly).
+        assert_eq!(trace.hops.len(), 3);
+        match trace.final_decision {
+            RouteDecision::Matched { target_node_id, .. } => assert_eq!(target_node_id, 1),
+            other => panic!("expected cycle-safe match, got {other:?}"),
         }
     }
 
