@@ -4,12 +4,17 @@
 //! Skill manifest parser, static validator, graph/vector merger, and `.taut` emitter.
 
 pub mod manifest;
+pub mod merger;
 pub mod validator;
 
 pub use manifest::{
     estimate_token_count, parse_manifest, ConditionSpec, EscapeActionSpec, EscapePolicySpec,
     NodeSpec, ParseError, ShardSpec, SkillManifest, SkillMeta, TargetSpec, ToolSpec,
     TransitionSpec, TriggerSpec,
+};
+pub use merger::{
+    merge_manifests, qualify_id, MergeError, MergedGraph, MergedHook, MergedNode, MergedShard,
+    MergedTool, MergedTransition, MergedTrigger, TriggerCollision,
 };
 pub use validator::{
     validate_manifest, validate_manifest_strict, DiagnosticCode, DiagnosticSeverity,

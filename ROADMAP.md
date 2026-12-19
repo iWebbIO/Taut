@@ -24,7 +24,7 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 - [x] **M3.1 — Declarative Skill Manifest Parser**: Implement a zero-dependency parser for `.taut.toml` skill manifests (metadata, triggers, micro-prompt shards, scoped tools, state nodes, transitions, and escape policies) with line-numbered diagnostics.
 - [x] **M3.2 — Static Graph & Budget Validator**: Enforce all `SPEC.md` compile-time invariants: shard token budget (30–80 tokens), max 1–3 tools per node, valid tool/shard references, unreachable node detection, and unbounded cycle warnings/errors.
-- [ ] **M3.3 — Graph & Vector Merger with Collision Resolution**: Implement multi-skill graph merging with namespace isolation, explicit hook merging, and cosine-similarity trigger collision detection (> 0.92 threshold) with actionable compiler errors.
+- [x] **M3.3 — Graph & Vector Merger with Collision Resolution**: Implement multi-skill graph merging with namespace isolation, explicit hook merging, and cosine-similarity trigger collision detection (> 0.92 threshold) with actionable compiler errors.
 - [ ] **M3.4 — End-to-End Compiler Pipeline & Golden Fixtures**: Wire `parse -> validate -> merge -> quantize -> emit .taut` with deterministic binary output and golden fixture tests.
 
 ## Phase 4: Deterministic Runtime Harness (`taut-runtime`)
