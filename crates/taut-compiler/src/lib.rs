@@ -5,6 +5,7 @@
 
 pub mod manifest;
 pub mod merger;
+pub mod pipeline;
 pub mod validator;
 
 pub use manifest::{
@@ -15,6 +16,10 @@ pub use manifest::{
 pub use merger::{
     merge_manifests, qualify_id, MergeError, MergedGraph, MergedHook, MergedNode, MergedShard,
     MergedTool, MergedTransition, MergedTrigger, TriggerCollision,
+};
+pub use pipeline::{
+    compile_manifests, compile_sources, emit_bundle, CompileArtifact, CompileError, CompileOptions,
+    SymbolTable,
 };
 pub use validator::{
     validate_manifest, validate_manifest_strict, DiagnosticCode, DiagnosticSeverity,
