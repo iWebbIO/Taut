@@ -3,6 +3,13 @@
 
 //! Zero-token local quantized routing engine for `.taut` bundles.
 
+pub mod encoder;
+
+pub use encoder::{
+    cosine_similarity_f32, quantize_symmetric_i8, FeatureEncoder, QuantizedVector, RouterError,
+    DEFAULT_VECTOR_DIM,
+};
+
 use taut_format::IDLE_CONTEXT_TOKENS;
 
 /// Reason why local routing deferred execution to the runtime escape hatch.
