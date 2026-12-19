@@ -4,11 +4,16 @@
 //! Skill manifest parser, static validator, graph/vector merger, and `.taut` emitter.
 
 pub mod manifest;
+pub mod validator;
 
 pub use manifest::{
     estimate_token_count, parse_manifest, ConditionSpec, EscapeActionSpec, EscapePolicySpec,
     NodeSpec, ParseError, ShardSpec, SkillManifest, SkillMeta, TargetSpec, ToolSpec,
     TransitionSpec, TriggerSpec,
+};
+pub use validator::{
+    validate_manifest, validate_manifest_strict, DiagnosticCode, DiagnosticSeverity,
+    ValidationDiagnostic, ValidationError, ValidationReport,
 };
 
 use taut_format::{
