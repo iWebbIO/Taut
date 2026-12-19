@@ -6,7 +6,10 @@ use taut_format::{
 };
 use taut_router::{EscapeReason, QuantizedRouter, RouteDecision, RouterConfig, RouterError};
 
-use crate::{CoProcessor, HarnessConfig, NodeRequest, RegisterStore, ScopedTool, ToolExecutor};
+use crate::{
+    CoProcessor, ContextPruner, HarnessConfig, JitContextAssembler, NodeRequest, PruningStats,
+    RegisterStore, ToolExecutor,
+};
 
 /// Default upper bound on executed state-machine steps per turn to prevent runaway loops.
 pub const DEFAULT_MAX_EXECUTION_STEPS: usize = 32;
@@ -107,6 +110,7 @@ pub struct StepRecord {
     pub node_id: u32,
     pub attempt: u8,
     pub shard_tokens: u16,
+    pub prompt_tokens: usize,
     pub scoped_tool_count: usize,
     pub tool_executed: Option<u32>,
     pub tool_succeeded: Option<bool>,
@@ -137,6 +141,8 @@ pub struct ExecutionReport {
     pub entry_node_id: Option<u32>,
     pub steps: Vec<StepRecord>,
     pub registers: RegisterStore,
+    /// Cumulative dynamic context pruning telemetry across all tool executions in the turn.
+    pub pruning_stats: PruningStats,
 }
 
 /// Deterministic state-machine executor ("Harness-as-CPU, LLM-as-Co-Processor").
@@ -191,6 +197,7 @@ impl<'a> StateMachineExecutor<'a> {
                 entry_node_id: None,
                 steps: Vec::new(),
                 registers: RegisterStore::new(),
+                pruning_stats: PruningStats::default(),
             }),
             RouteDecision::Matched { target_node_id, .. } => {
                 let mut report = self.run_from_node(
@@ -223,6 +230,7 @@ impl<'a> StateMachineExecutor<'a> {
         let mut current_node_id = start_node_id;
         let mut attempt: u8 = 0;
         let mut steps = Vec::new();
+        let mut pruner = ContextPruner::new();
 
         for step_index in 0..max_steps {
             let node = self
@@ -231,36 +239,22 @@ impl<'a> StateMachineExecutor<'a> {
                 .get(current_node_id)
                 .ok_or(RuntimeError::UnknownNode(current_node_id))?;
 
-            let shard =
-                self.bundle
-                    .shards()
-                    .get(node.shard_id)
-                    .ok_or(RuntimeError::MissingShard {
-                        node_id: node.node_id,
-                        shard_id: node.shard_id,
-                    })?;
-
-            let mut scoped_tools = Vec::with_capacity(node.tool_ids.len());
-            for &tool_id in &node.tool_ids {
-                let record = self
-                    .bundle
-                    .tools()
-                    .get(tool_id)
-                    .ok_or(RuntimeError::MissingTool {
-                        node_id: node.node_id,
-                        tool_id,
-                    })?;
-                scoped_tools.push(ScopedTool::from(record));
-            }
+            let assembled =
+                JitContextAssembler::assemble(self.bundle, node, user_input, &registers)?;
+            let prompt_tokens = assembled.accounting.total_prompt_tokens();
+            let scoped_tool_count = assembled.scoped_tools.len();
+            let shard_tokens = assembled.shard_token_count;
 
             let request = NodeRequest {
-                node_id: node.node_id,
+                node_id: assembled.node_id,
                 user_input: user_input.to_string(),
-                shard_id: shard.shard_id,
-                shard_prompt: shard.prompt.clone(),
-                shard_token_count: shard.token_count,
-                scoped_tools: scoped_tools.clone(),
-                registers: registers.project(&node.register_reads),
+                shard_id: assembled.shard_id,
+                shard_prompt: assembled.shard_prompt,
+                shard_token_count: assembled.shard_token_count,
+                assembled_prompt: assembled.assembled_prompt,
+                context_accounting: assembled.accounting,
+                scoped_tools: assembled.scoped_tools,
+                registers: assembled.registers,
                 attempt,
             };
 
@@ -277,7 +271,8 @@ impl<'a> StateMachineExecutor<'a> {
             let mut raw_tool_output_pruned = false;
 
             if let Some(call) = &response.tool_call {
-                let scoped = scoped_tools
+                let scoped = request
+                    .scoped_tools
                     .iter()
                     .find(|tool| tool.tool_id == call.tool_id)
                     .ok_or(RuntimeError::UnauthorizedToolCall {
@@ -289,16 +284,21 @@ impl<'a> StateMachineExecutor<'a> {
                 tool_executed = Some(call.tool_id);
                 tool_succeeded = Some(tool_result.success);
 
-                registers.apply_declared_writes(
-                    node.node_id,
-                    &node.register_writes,
-                    tool_result.extracted_registers,
-                )?;
-
-                // Raw intermediate tool output is immediately pruned and never retained in state.
                 if self.config.prune_on_transition {
-                    drop(tool_result.raw_output);
+                    pruner.prune_tool_output(
+                        step_index,
+                        node.node_id,
+                        tool_result,
+                        &node.register_writes,
+                        &mut registers,
+                    )?;
                     raw_tool_output_pruned = true;
+                } else {
+                    registers.apply_declared_writes(
+                        node.node_id,
+                        &node.register_writes,
+                        tool_result.extracted_registers,
+                    )?;
                 }
             }
 
@@ -333,8 +333,9 @@ impl<'a> StateMachineExecutor<'a> {
                     step_index,
                     node_id: node.node_id,
                     attempt,
-                    shard_tokens: shard.token_count,
-                    scoped_tool_count: scoped_tools.len(),
+                    shard_tokens,
+                    prompt_tokens,
+                    scoped_tool_count,
                     tool_executed,
                     tool_succeeded,
                     raw_tool_output_pruned,
@@ -358,6 +359,7 @@ impl<'a> StateMachineExecutor<'a> {
                             entry_node_id: Some(start_node_id),
                             steps,
                             registers,
+                            pruning_stats: pruner.into_stats(),
                         });
                     }
                 }
@@ -373,8 +375,9 @@ impl<'a> StateMachineExecutor<'a> {
                 step_index,
                 node_id: node.node_id,
                 attempt,
-                shard_tokens: shard.token_count,
-                scoped_tool_count: scoped_tools.len(),
+                shard_tokens,
+                prompt_tokens,
+                scoped_tool_count,
                 tool_executed,
                 tool_succeeded,
                 raw_tool_output_pruned,
@@ -393,6 +396,7 @@ impl<'a> StateMachineExecutor<'a> {
                         entry_node_id: Some(start_node_id),
                         steps,
                         registers,
+                        pruning_stats: pruner.into_stats(),
                     });
                 }
                 Some(TransitionTarget::Node(next_node_id)) => {
@@ -417,6 +421,7 @@ impl<'a> StateMachineExecutor<'a> {
                                         entry_node_id: Some(start_node_id),
                                         steps,
                                         registers,
+                                        pruning_stats: pruner.into_stats(),
                                     });
                                 }
                             }
@@ -446,6 +451,7 @@ impl<'a> StateMachineExecutor<'a> {
                             entry_node_id: Some(start_node_id),
                             steps,
                             registers,
+                            pruning_stats: pruner.into_stats(),
                         });
                     }
                 },
@@ -472,6 +478,7 @@ impl<'a> StateMachineExecutor<'a> {
                                     entry_node_id: Some(start_node_id),
                                     steps,
                                     registers,
+                                    pruning_stats: pruner.into_stats(),
                                 });
                             }
                         }

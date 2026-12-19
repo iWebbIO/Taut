@@ -30,7 +30,7 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 ## Phase 4: Deterministic Runtime Harness (`taut-runtime`)
 
 - [x] **M4.1 — Deterministic State-Machine Executor & `CoProcessor` Trait**: Implement the core execution loop, typed state registers, pluggable `CoProcessor` trait, and a deterministic mock driver for offline testing.
-- [ ] **M4.2 — JIT Micro-Prompt Assembler & Dynamic Context Pruner**: Build the per-node context builder (injecting only the active 30–80 token shard + 1–3 valid tools + declared register reads) and prove immediate pruning of raw intermediate tool outputs across state transitions.
+- [x] **M4.2 — JIT Micro-Prompt Assembler & Dynamic Context Pruner**: Build the per-node context builder (injecting only the active 30–80 token shard + 1–3 valid tools + declared register reads) and prove immediate pruning of raw intermediate tool outputs across state transitions.
 - [ ] **M4.3 — Escape-Hatch Controller & Structured Trace Log**: Implement bounded retry/fallback escalation to broader LLM reasoning on low routing confidence or unexpected tool/schema failure, plus a structured execution trace recording token budgets and pruning savings.
 
 ## Phase 5: CLI & End-to-End Verification (`taut-cli`)

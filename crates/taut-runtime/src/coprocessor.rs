@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, VecDeque};
 
 use taut_format::{SideEffectClass, ToolRecord};
 
-use crate::{RegisterValue, RuntimeError};
+use crate::{ContextAccounting, RegisterValue, RuntimeError};
 
 /// Scoped tool view exposed to a single state node (1–3 tools max per node).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,6 +32,10 @@ pub struct NodeRequest {
     pub shard_id: u32,
     pub shard_prompt: String,
     pub shard_token_count: u16,
+    /// Complete JIT-assembled prompt (active shard + scoped tools + projected register reads).
+    pub assembled_prompt: String,
+    /// Token breakdown for this bounded node invocation.
+    pub context_accounting: ContextAccounting,
     pub scoped_tools: Vec<ScopedTool>,
     pub registers: BTreeMap<String, RegisterValue>,
     pub attempt: u8,

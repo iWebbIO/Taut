@@ -3,10 +3,15 @@
 
 //! Deterministic runtime-first agent harness with JIT micro-prompt shards and dynamic pruning.
 
+pub mod context;
 pub mod coprocessor;
 pub mod executor;
 pub mod registers;
 
+pub use context::{
+    estimate_tokens, AssembledContext, ContextAccounting, ContextPruner, JitContextAssembler,
+    PruningRecord, PruningStats,
+};
 pub use coprocessor::{
     CoProcessor, CoProcessorResponse, MockCoProcessor, MockToolExecutor, NodeRequest,
     RecordedToolCall, ScopedTool, ToolCallRequest, ToolExecutionResult, ToolExecutor,
