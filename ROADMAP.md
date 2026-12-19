@@ -17,7 +17,7 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 ## Phase 2: Zero-Token Local Router (`taut-router`)
 
 - [x] **M2.1 — Deterministic Local Feature Encoder & `int8` Quantizer**: Implement a zero-dependency deterministic local text vectorizer (character/word n-gram feature hashing with L2 normalization) and symmetric `int8` quantizer.
-- [ ] **M2.2 — Millisecond Quantized Routing Engine**: Implement fast `int8` dot-product/cosine scoring against `TautBundle` vector tables, top-k ranking, confidence-threshold gating, ambiguity margin checks, and escape-hatch signaling.
+- [x] **M2.2 — Millisecond Quantized Routing Engine**: Implement fast `int8` dot-product/cosine scoring against `TautBundle` vector tables, top-k ranking, confidence-threshold gating, ambiguity margin checks, and escape-hatch signaling.
 - [ ] **M2.3 — Hierarchical Sub-Rule Routing & Latency Tests**: Support node-scoped sub-rule routing tables and add deterministic accuracy/latency regression tests proving millisecond local routing with 0 LLM tokens.
 
 ## Phase 3: Compiler & Graph/Vector Merger (`taut-compiler`)
