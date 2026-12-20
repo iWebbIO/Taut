@@ -11,7 +11,8 @@ pub use encoder::{
     QuantizedVector, RouterError, DEFAULT_VECTOR_DIM,
 };
 pub use engine::{
-    QuantizedRouter, RouteCandidate, RouteTrace, RouterConfig, DEFAULT_AMBIGUITY_MARGIN,
+    HierarchicalRouteTrace, QuantizedRouter, RouteCandidate, RouteHop, RouteTrace, RouterConfig,
+    DEFAULT_AMBIGUITY_MARGIN, MAX_HIERARCHY_DEPTH,
 };
 
 use taut_format::IDLE_CONTEXT_TOKENS;

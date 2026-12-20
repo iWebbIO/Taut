@@ -18,11 +18,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 - [x] **M2.1 — Deterministic Local Feature Encoder & `int8` Quantizer**: Implement a zero-dependency deterministic local text vectorizer (character/word n-gram feature hashing with L2 normalization) and symmetric `int8` quantizer.
 - [x] **M2.2 — Millisecond Quantized Routing Engine**: Implement fast `int8` dot-product/cosine scoring against `TautBundle` vector tables, top-k ranking, confidence-threshold gating, ambiguity margin checks, and escape-hatch signaling.
-- [ ] **M2.3 — Hierarchical Sub-Rule Routing & Latency Tests**: Support node-scoped sub-rule routing tables and add deterministic accuracy/latency regression tests proving millisecond local routing with 0 LLM tokens.
+- [x] **M2.3 — Hierarchical Sub-Rule Routing & Latency Tests**: Support node-scoped sub-rule routing tables and add deterministic accuracy/latency regression tests proving millisecond local routing with 0 LLM tokens.
 
 ## Phase 3: Compiler & Graph/Vector Merger (`taut-compiler`)
 
-- [ ] **M3.1 — Declarative Skill Manifest Parser**: Implement a zero-dependency parser for `.taut.toml` skill manifests (metadata, triggers, micro-prompt shards, scoped tools, state nodes, transitions, and escape policies) with line-numbered diagnostics.
+- [x] **M3.1 — Declarative Skill Manifest Parser**: Implement a zero-dependency parser for `.taut.toml` skill manifests (metadata, triggers, micro-prompt shards, scoped tools, state nodes, transitions, and escape policies) with line-numbered diagnostics.
 - [ ] **M3.2 — Static Graph & Budget Validator**: Enforce all `SPEC.md` compile-time invariants: shard token budget (30–80 tokens), max 1–3 tools per node, valid tool/shard references, unreachable node detection, and unbounded cycle warnings/errors.
 - [ ] **M3.3 — Graph & Vector Merger with Collision Resolution**: Implement multi-skill graph merging with namespace isolation, explicit hook merging, and cosine-similarity trigger collision detection (> 0.92 threshold) with actionable compiler errors.
 - [ ] **M3.4 — End-to-End Compiler Pipeline & Golden Fixtures**: Wire `parse -> validate -> merge -> quantize -> emit .taut` with deterministic binary output and golden fixture tests.
