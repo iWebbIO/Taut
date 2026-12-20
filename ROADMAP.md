@@ -62,3 +62,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M8.1 — Skill Manifest Scaffolder (`taut init`)**: Add a CLI command to scaffold valid, spec-compliant `.taut.toml` starter manifests (single-node or multi-node workflows) that immediately pass `taut check --strict` and `taut compile`.
 - [x] **M8.2 — Bundle Integrity & Policy Gate (`taut verify`)**: Add a CI-focused CLI command to verify `.taut` bundle CRC32 integrity, enforce configurable max-bundle-bytes, max-shard-tokens, max-tools-per-node, and disallowed-side-effect policies, and emit deterministic `--json` audit reports.
 - [x] **M8.3 — Routing Confusion Matrix & Trigger Audit (`taut audit-routing`)**: Add a CLI command that evaluates a `.taut` bundle's local quantized router against a labeled query corpus (TSV/JSONL) and reports accuracy, confusion pairs, and escape-hatch rates at 0 LLM tokens.
+
+---
+
+## Phase 9: v0.5 Reproducibility, Optimization & Migration
+
+- [ ] **M9.1 — Bundle Integrity Lockfile (`taut lock`)**: Add a deterministic zero-dependency lockfile generator and verifier (`taut.lock`) pinning source `.taut.toml` SHA-256 digests, compiler configuration, and output `.taut` bundle CRC32/SHA-256 checksums for reproducible CI builds.
+- [ ] **M9.2 — Bundle Pruning & Dead-Code Optimizer (`taut optimize`)**: Add a compiler optimization pass and CLI command to strip unreachable nodes, unused shards/tools, and redundant low-priority duplicate vectors from a `.taut` bundle while preserving deterministic routing and CRC32 integrity.
+- [ ] **M9.3 — Legacy `SKILL.md` Migration Analyzer (`taut migrate`)**: Add a CLI command that analyzes legacy `SKILL.md` prompt files and JSON tool-schema dumps, measures their idle token footprint, and scaffolds a budget-compliant `.taut.toml` migration skeleton with estimated context savings.
