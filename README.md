@@ -17,16 +17,18 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | --- | --- |
 | `crates/taut-format` | Binary `.taut` v1 container, header/section directory, IEEE CRC32 integrity checks, codecs for metadata, shards, tools, quantized vectors, and state graphs, plus deterministic corruption/truncation fuzz tests |
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
-| `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
+| `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `check`, `compile`, `merge`, `inspect`, `verify`, `dump`, `diff`, `route`, `audit-routing`, `run`, `replay`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `lock`, `inspect`, `verify`, `dump`, `diff`, `route`, `audit-routing`, `run`, `replay`, and `bench` |
 
 ## Quickstart
 
-Scaffold a new spec-compliant `.taut.toml` skill manifest (single-node or multi-node workflow):
+Scaffold a new spec-compliant `.taut.toml` skill manifest (single-node or multi-node workflow), or analyze a legacy `SKILL.md` + MCP tool dump and generate a budget-compliant migration skeleton:
 
 ```bash
 cargo run -p taut-cli -- init incident_watch --template workflow -o /tmp/incident_watch.taut.toml
+
+cargo run -p taut-cli -- migrate legacy_SKILL.md --tools legacy_tools.json -o /tmp/migrated.taut.toml
 ```
 
 Lint and validate `.taut.toml` skill manifests (including multi-skill trigger collision checks) before compiling:
@@ -39,7 +41,7 @@ cargo run -p taut-cli -- check \
   --strict
 ```
 
-Compile the 3-skill reference example (`examples/multi-skill/`) into a single `.taut` bundle:
+Compile the 3-skill reference example (`examples/multi-skill/`) into a single `.taut` bundle, prune dead code, and pin reproducible SHA-256/CRC32 digests in `taut.lock`:
 
 ```bash
 cargo run -p taut-cli -- compile \
@@ -48,7 +50,18 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.4.0
+  --version 0.5.0
+
+cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
+
+cargo run -p taut-cli -- lock \
+  examples/multi-skill/incident_triage.taut.toml \
+  examples/multi-skill/billing_refund.taut.toml \
+  examples/multi-skill/git_release.taut.toml \
+  --bundle /tmp/multi-skill.taut \
+  -o /tmp/taut.lock
+
+cargo run -p taut-cli -- lock --check /tmp/taut.lock --json
 ```
 
 Verify `.taut` bundle CRC32 integrity and enforce CI size, token-budget, and side-effect policies:
@@ -135,6 +148,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.4 milestones and upcoming v0.5 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.5 milestones and upcoming v0.6 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough

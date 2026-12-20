@@ -70,3 +70,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M9.1 — Bundle Integrity Lockfile (`taut lock`)**: Add a deterministic zero-dependency lockfile generator and verifier (`taut.lock`) pinning source `.taut.toml` SHA-256 digests, compiler configuration, and output `.taut` bundle CRC32/SHA-256 checksums for reproducible CI builds.
 - [x] **M9.2 — Bundle Pruning & Dead-Code Optimizer (`taut optimize`)**: Add a compiler optimization pass and CLI command to strip unreachable nodes, unused shards/tools, and redundant low-priority duplicate vectors from a `.taut` bundle while preserving deterministic routing and CRC32 integrity.
 - [x] **M9.3 — Legacy `SKILL.md` Migration Analyzer (`taut migrate`)**: Add a CLI command that analyzes legacy `SKILL.md` prompt files and JSON tool-schema dumps, measures their idle token footprint, and scaffolds a budget-compliant `.taut.toml` migration skeleton with estimated context savings.
+
+---
+
+## Phase 10: v0.6 Runtime Policy, Extraction & Multi-Turn Simulation
+
+- [ ] **M10.1 — Runtime Tool-Policy & Side-Effect Guard (`taut-runtime` / `taut run`)**: Add a runtime `ToolPolicy` guard allowing callers and `taut run --deny-side-effect <CLASS> [--allow-tool <NAME>]` to block disallowed tool classes or enforce explicit tool allowlists at execution time with structured trace events.
+- [ ] **M10.2 — Bundle Skill Extractor & Splitter (`taut extract`)**: Add a compiler pass and CLI command to extract a single skill or explicit subset of entry nodes from a multi-skill `.taut` bundle into a standalone, CRC32-verified `.taut` bundle with automatic dead-code pruning.
+- [ ] **M10.3 — Deterministic Multi-Turn Harness Simulator (`taut sim`)**: Add a zero-dependency multi-turn conversation simulator (`taut sim <BUNDLE.taut> --script <TURNS.jsonl>`) that executes scripted multi-turn sessions, verifies register isolation across turns, and reports aggregate token-savings and escape-hatch statistics.
