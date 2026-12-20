@@ -6,6 +6,7 @@ mod check_cmd;
 mod commands;
 mod diff_cmd;
 mod dump_cmd;
+mod init_cmd;
 mod replay_cmd;
 mod runtime_cmd;
 
@@ -34,6 +35,7 @@ COMMANDS:
     diff       Compare two .taut bundles for metadata, shard, tool, graph, and vector deltas
     check      Lint and validate .taut.toml manifests and multi-skill collisions without emitting a bundle
     replay     Replay an NDJSON ExecutionTrace against a .taut bundle to verify zero regressions
+    init       Scaffold a spec-compliant starter .taut.toml skill manifest (single or workflow)
 
 OPTIONS:
     -h, --help       Print help information
@@ -76,6 +78,7 @@ where
         "diff" => diff_cmd::cmd_diff(rest),
         "check" => check_cmd::cmd_check(rest),
         "replay" => replay_cmd::cmd_replay(rest),
+        "init" => init_cmd::cmd_init(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -113,6 +116,7 @@ mod tests {
         assert!(out.contains("diff"));
         assert!(out.contains("check"));
         assert!(out.contains("replay"));
+        assert!(out.contains("init"));
     }
 
     #[test]
@@ -144,5 +148,7 @@ mod tests {
         assert!(check_help.contains("--strict"));
         let replay_help = dispatch(["taut", "replay", "--help"]).expect("replay help");
         assert!(replay_help.contains("--trace"));
+        let init_help = dispatch(["taut", "init", "--help"]).expect("init help");
+        assert!(init_help.contains("--template"));
     }
 }
