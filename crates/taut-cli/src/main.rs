@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
+mod commands;
+
 use std::env;
 use std::process::ExitCode;
 
@@ -16,9 +18,9 @@ USAGE:
     taut <COMMAND> [OPTIONS]
 
 COMMANDS:
-    compile    Compile skill manifests into a single .taut bundle (Phase 5: M5.1)
-    merge      Merge multiple .taut bundles with collision checks (Phase 5: M5.1)
-    inspect    Inspect .taut bundle sections and token budgets (Phase 5: M5.1)
+    compile    Compile .taut.toml skill manifests into a single .taut bundle
+    merge      Merge multiple .taut bundles with deterministic ID remapping & collision checks
+    inspect    Inspect .taut bundle size, shard token budgets, tool scopes, and collision audit
     route      Run zero-token local routing diagnostics (Phase 5: M5.2)
     run        Execute a .taut bundle via the deterministic harness (Phase 5: M5.2)
 
@@ -44,15 +46,22 @@ where
     I: IntoIterator<Item = S>,
     S: AsRef<str>,
 {
-    let mut iter = args.into_iter();
-    let _bin = iter.next();
-    match iter.next().as_ref().map(AsRef::as_ref) {
-        None | Some("-h") | Some("--help") | Some("help") => Ok(USAGE.to_string()),
-        Some("-V") | Some("--version") | Some("version") => Ok(version_line()),
-        Some(cmd @ ("compile" | "merge" | "inspect" | "route" | "run")) => Err(format!(
+    let collected: Vec<String> = args.into_iter().map(|s| s.as_ref().to_string()).collect();
+    let Some(cmd) = collected.get(1).map(String::as_str) else {
+        return Ok(USAGE.to_string());
+    };
+    let rest = &collected[2..];
+
+    match cmd {
+        "-h" | "--help" | "help" => Ok(USAGE.to_string()),
+        "-V" | "--version" | "version" => Ok(version_line()),
+        "compile" => commands::cmd_compile(rest),
+        "merge" => commands::cmd_merge(rest),
+        "inspect" => commands::cmd_inspect(rest),
+        "route" | "run" => Err(format!(
             "command '{cmd}' is scheduled for Phase 5 (see ROADMAP.md)"
         )),
-        Some(other) => Err(format!(
+        other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
     }
@@ -80,6 +89,8 @@ mod tests {
         let out = dispatch(["taut", "--help"]).expect("help should succeed");
         assert!(out.contains("USAGE:"));
         assert!(out.contains("compile"));
+        assert!(out.contains("merge"));
+        assert!(out.contains("inspect"));
     }
 
     #[test]
@@ -97,7 +108,7 @@ mod tests {
 
     #[test]
     fn scheduled_subcommand_reports_roadmap_status() {
-        let err = dispatch(["taut", "compile"]).expect_err("unimplemented command must fail");
+        let err = dispatch(["taut", "route"]).expect_err("unimplemented command must fail");
         assert!(err.contains("Phase 5"));
     }
 }
