@@ -8,6 +8,7 @@ mod commands;
 mod diff_cmd;
 mod dump_cmd;
 mod init_cmd;
+mod lock_cmd;
 mod replay_cmd;
 mod runtime_cmd;
 mod verify_cmd;
@@ -40,6 +41,7 @@ COMMANDS:
     init           Scaffold a spec-compliant starter .taut.toml skill manifest (single or workflow)
     verify         Verify .taut bundle CRC32 integrity and enforce CI size, budget, and side-effect policies
     audit-routing  Evaluate local quantized routing accuracy, confusion pairs, and escape-hatch rates
+    lock           Generate or verify a deterministic taut.lock digest pinning manifests and .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -85,6 +87,7 @@ where
         "init" => init_cmd::cmd_init(rest),
         "verify" => verify_cmd::cmd_verify(rest),
         "audit-routing" => audit_routing_cmd::cmd_audit_routing(rest),
+        "lock" => lock_cmd::cmd_lock(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -125,6 +128,7 @@ mod tests {
         assert!(out.contains("init"));
         assert!(out.contains("verify"));
         assert!(out.contains("audit-routing"));
+        assert!(out.contains("lock"));
     }
 
     #[test]
@@ -162,5 +166,7 @@ mod tests {
         assert!(verify_help.contains("--deny-side-effect"));
         let audit_help = dispatch(["taut", "audit-routing", "--help"]).expect("audit-routing help");
         assert!(audit_help.contains("--corpus"));
+        let lock_help = dispatch(["taut", "lock", "--help"]).expect("lock help");
+        assert!(lock_help.contains("--check"));
     }
 }
