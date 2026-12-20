@@ -19,9 +19,15 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing `compile`, `merge`, `inspect`, `route`, `run`, `bench`, `dump`, `diff`, `check`, and `replay` |
+| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `check`, `compile`, `merge`, `inspect`, `verify`, `dump`, `diff`, `route`, `audit-routing`, `run`, `replay`, and `bench` |
 
 ## Quickstart
+
+Scaffold a new spec-compliant `.taut.toml` skill manifest (single-node or multi-node workflow):
+
+```bash
+cargo run -p taut-cli -- init incident_watch --template workflow -o /tmp/incident_watch.taut.toml
+```
 
 Lint and validate `.taut.toml` skill manifests (including multi-skill trigger collision checks) before compiling:
 
@@ -42,7 +48,17 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.3.0
+  --version 0.4.0
+```
+
+Verify `.taut` bundle CRC32 integrity and enforce CI size, token-budget, and side-effect policies:
+
+```bash
+cargo run -p taut-cli -- verify /tmp/multi-skill.taut \
+  --require-reproducible \
+  --max-shard-tokens 80 \
+  --max-tools-per-node 3 \
+  --json
 ```
 
 Inspect CRC32 integrity, shard token budgets, tool scopes, and pairwise trigger collisions:
@@ -66,11 +82,17 @@ cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut
 cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut --json
 ```
 
-Run zero-token local routing diagnostics:
+Run zero-token local routing diagnostics and audit routing accuracy/confusion pairs against a labeled TSV or JSONL corpus:
 
 ```bash
 cargo run -p taut-cli -- route /tmp/multi-skill.taut \
   --query "investigate production database outage and check cluster error logs"
+
+cargo run -p taut-cli -- audit-routing /tmp/multi-skill.taut \
+  --corpus routing_eval.tsv \
+  --min-accuracy 0.95 \
+  --max-escape-rate 0.10 \
+  --json
 ```
 
 Execute the deterministic harness, export an NDJSON trace baseline, and replay it across bundle upgrades to verify zero regressions:
@@ -113,6 +135,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.3 milestones and upcoming v0.4 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.4 milestones and upcoming v0.5 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough
