@@ -6,14 +6,21 @@
 pub mod container;
 pub mod crc32;
 pub mod error;
+pub mod graph;
 pub mod shards;
 pub mod tools;
+pub mod vectors;
 
 pub use container::{encode_container, BundleContainer, Header, SectionEntry, SectionInput};
 pub use crc32::crc32;
 pub use error::FormatError;
+pub use graph::{
+    EscapeAction, EscapePolicy, GraphNode, StateGraph, Transition, TransitionCondition,
+    TransitionTarget,
+};
 pub use shards::{ShardRecord, ShardTable, SHARD_FLAG_MINIMAL_GUARD};
 pub use tools::{SideEffectClass, ToolRecord, ToolRegistry};
+pub use vectors::{VectorEntry, VectorIndex, ROOT_SCOPE_NODE_ID};
 
 /// Four-byte ASCII magic header (`TAUT`) for `.taut` v1 bundles.
 pub const MAGIC: [u8; 4] = *b"TAUT";
@@ -108,7 +115,7 @@ mod tests {
     }
 
     #[test]
-    fn shard_table_and_tool_registry_round_trip_inside_bundle_container() {
+    fn all_four_payload_sections_round_trip_inside_bundle_container() {
         let shards = ShardTable::new(vec![
             ShardRecord::standard(
                 100,
@@ -127,12 +134,33 @@ mod tests {
         )
         .unwrap()])
         .unwrap();
+        let vectors = VectorIndex::new(
+            4,
+            vec![VectorEntry::new(1, 0.01, 0.80, 10, vec![120, -40, 15, 0]).unwrap()],
+        )
+        .unwrap();
+        let graph = StateGraph::new(vec![GraphNode {
+            node_id: 1,
+            shard_id: 100,
+            tool_ids: vec![1],
+            register_reads: vec!["repo".to_owned()],
+            register_writes: vec!["open_prs".to_owned()],
+            transitions: vec![Transition {
+                priority: 1,
+                condition: TransitionCondition::ToolSuccess,
+                target: TransitionTarget::Terminal,
+            }],
+            escape_policy: EscapePolicy::new(1, 0.75, EscapeAction::EscalateToLlm).unwrap(),
+        }])
+        .unwrap();
 
         let shard_bytes = shards.encode().unwrap();
         let tool_bytes = tools.encode().unwrap();
+        let vector_bytes = vectors.encode().unwrap();
+        let graph_bytes = graph.encode().unwrap();
 
         let bundle = encode_container(
-            128,
+            4,
             1,
             &[
                 SectionInput {
@@ -145,17 +173,34 @@ mod tests {
                     item_count: tools.item_count().unwrap(),
                     payload: &tool_bytes,
                 },
+                SectionInput {
+                    kind: SectionKind::Vectors,
+                    item_count: vectors.item_count().unwrap(),
+                    payload: &vector_bytes,
+                },
+                SectionInput {
+                    kind: SectionKind::Graph,
+                    item_count: graph.item_count().unwrap(),
+                    payload: &graph_bytes,
+                },
             ],
         )
         .unwrap();
 
         let parsed = BundleContainer::parse(&bundle).unwrap();
-        let (shard_entry, parsed_shard_bytes) = parsed.section(SectionKind::Shards).unwrap();
-        assert_eq!(shard_entry.item_count, 2);
-        assert_eq!(ShardTable::decode(parsed_shard_bytes).unwrap(), shards);
+        assert_eq!(parsed.header().vector_dim, 4);
+        assert_eq!(parsed.header().entry_node_id, 1);
 
-        let (tool_entry, parsed_tool_bytes) = parsed.section(SectionKind::Tools).unwrap();
-        assert_eq!(tool_entry.item_count, 1);
-        assert_eq!(ToolRegistry::decode(parsed_tool_bytes).unwrap(), tools);
+        let (_, s_bytes) = parsed.section(SectionKind::Shards).unwrap();
+        assert_eq!(ShardTable::decode(s_bytes).unwrap(), shards);
+
+        let (_, t_bytes) = parsed.section(SectionKind::Tools).unwrap();
+        assert_eq!(ToolRegistry::decode(t_bytes).unwrap(), tools);
+
+        let (_, v_bytes) = parsed.section(SectionKind::Vectors).unwrap();
+        assert_eq!(VectorIndex::decode(v_bytes).unwrap(), vectors);
+
+        let (_, g_bytes) = parsed.section(SectionKind::Graph).unwrap();
+        assert_eq!(StateGraph::decode(g_bytes).unwrap(), graph);
     }
 }

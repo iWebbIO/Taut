@@ -83,6 +83,43 @@ pub enum FormatError {
     DuplicateToolId(u32),
     /// Two tool records declared the same tool name.
     DuplicateToolName(String),
+    /// Vector index declared `vector_dim == 0`.
+    ZeroVectorDimension,
+    /// Quantized vector length did not match the index's `vector_dim`.
+    VectorDimensionMismatch { expected: u16, actual: usize },
+    /// Vector `scale` factor was non-finite or not strictly positive.
+    InvalidVectorScale { target_node_id: u32 },
+    /// Confidence threshold was non-finite or outside `0.0..=1.0`.
+    InvalidConfidenceThreshold { context: &'static str },
+    /// Reserved vector entry flags were non-zero in v1.0.
+    NonZeroVectorFlags { target_node_id: u32, flags: u16 },
+    /// Graph node attached more than `MAX_TOOLS_PER_NODE` (3) scoped tools.
+    TooManyToolsForNode {
+        node_id: u32,
+        count: usize,
+        max: usize,
+    },
+    /// Graph node listed the same `tool_id` more than once.
+    DuplicateToolOnNode { node_id: u32, tool_id: u32 },
+    /// Graph node register name was empty or contained whitespace.
+    InvalidRegisterName { node_id: u32 },
+    /// Graph node listed the same register name more than once in reads or writes.
+    DuplicateRegisterOnNode { node_id: u32, register: String },
+    /// Transition `MatchOutput` pattern was empty.
+    EmptyMatchPattern { node_id: u32 },
+    /// Transition condition tag was not recognized.
+    UnknownTransitionCondition(u8),
+    /// Transition target tag was not recognized.
+    UnknownTransitionTarget(u8),
+    /// Escape policy action tag was not recognized.
+    UnknownEscapeAction(u8),
+    /// Two graph nodes declared the same `node_id`.
+    DuplicateNodeId(u32),
+    /// A transition or fallback policy targeted a `node_id` not present in the graph.
+    UnknownTargetNode {
+        from_node_id: u32,
+        target_node_id: u32,
+    },
 }
 
 impl fmt::Display for FormatError {
@@ -228,6 +265,91 @@ impl fmt::Display for FormatError {
             }
             Self::DuplicateToolName(name) => {
                 write!(f, "duplicate tool name in tool registry: {name}")
+            }
+            Self::ZeroVectorDimension => {
+                write!(f, "vector_dim must be greater than zero")
+            }
+            Self::VectorDimensionMismatch { expected, actual } => {
+                write!(
+                    f,
+                    "quantized vector dimension mismatch: expected {expected}, got {actual}"
+                )
+            }
+            Self::InvalidVectorScale { target_node_id } => {
+                write!(
+                    f,
+                    "vector targeting node {target_node_id} must have finite scale > 0.0"
+                )
+            }
+            Self::InvalidConfidenceThreshold { context } => {
+                write!(
+                    f,
+                    "confidence threshold in {context} must be finite and within 0.0..=1.0"
+                )
+            }
+            Self::NonZeroVectorFlags {
+                target_node_id,
+                flags,
+            } => {
+                write!(
+                    f,
+                    "vector targeting node {target_node_id} reserved flags must be zero in v1.0, got {flags:#x}"
+                )
+            }
+            Self::TooManyToolsForNode {
+                node_id,
+                count,
+                max,
+            } => {
+                write!(
+                    f,
+                    "graph node {node_id} declares {count} tools, exceeding max {max}"
+                )
+            }
+            Self::DuplicateToolOnNode { node_id, tool_id } => {
+                write!(
+                    f,
+                    "graph node {node_id} references duplicate tool_id {tool_id}"
+                )
+            }
+            Self::InvalidRegisterName { node_id } => {
+                write!(
+                    f,
+                    "graph node {node_id} register name must be non-empty and contain no whitespace"
+                )
+            }
+            Self::DuplicateRegisterOnNode { node_id, register } => {
+                write!(
+                    f,
+                    "graph node {node_id} references duplicate register '{register}'"
+                )
+            }
+            Self::EmptyMatchPattern { node_id } => {
+                write!(
+                    f,
+                    "graph node {node_id} MatchOutput transition pattern must not be empty"
+                )
+            }
+            Self::UnknownTransitionCondition(raw) => {
+                write!(f, "unknown transition condition tag: {raw}")
+            }
+            Self::UnknownTransitionTarget(raw) => {
+                write!(f, "unknown transition target tag: {raw}")
+            }
+            Self::UnknownEscapeAction(raw) => {
+                write!(f, "unknown escape policy action tag: {raw}")
+            }
+            Self::DuplicateNodeId(node_id) => {
+                write!(f, "duplicate node_id in state graph: {node_id}")
+            }
+            Self::UnknownTargetNode {
+                from_node_id,
+                target_node_id,
+            } => {
+                write!(
+                    f,
+                    "graph node {from_node_id} references unknown target node_id {target_node_id}"
+                )
             }
         }
     }
