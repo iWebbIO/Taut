@@ -3,6 +3,14 @@
 
 //! Skill manifest parser, static validator, graph/vector merger, and `.taut` emitter.
 
+pub mod manifest;
+
+pub use manifest::{
+    estimate_token_count, parse_manifest, ConditionSpec, EscapeActionSpec, EscapePolicySpec,
+    NodeSpec, ParseError, ShardSpec, SkillManifest, SkillMeta, TargetSpec, ToolSpec,
+    TransitionSpec, TriggerSpec,
+};
+
 use taut_format::{
     DEFAULT_COLLISION_THRESHOLD, MAX_SHARD_TOKENS, MAX_TOOLS_PER_NODE, MIN_SHARD_TOKENS,
 };
