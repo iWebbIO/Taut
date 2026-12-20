@@ -2,6 +2,7 @@
 #![deny(warnings)]
 
 mod bench_cmd;
+mod check_cmd;
 mod commands;
 mod diff_cmd;
 mod dump_cmd;
@@ -30,6 +31,7 @@ COMMANDS:
     bench      Benchmark local quantized routing latency (p50/p99) and token-footprint savings
     dump       Disassemble a .taut bundle into Mermaid/DOT graph, shard inventory, and tool matrix
     diff       Compare two .taut bundles for metadata, shard, tool, graph, and vector deltas
+    check      Lint and validate .taut.toml manifests and multi-skill collisions without emitting a bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -70,6 +72,7 @@ where
         "bench" => bench_cmd::cmd_bench(rest),
         "dump" => dump_cmd::cmd_dump(rest),
         "diff" => diff_cmd::cmd_diff(rest),
+        "check" => check_cmd::cmd_check(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -105,6 +108,7 @@ mod tests {
         assert!(out.contains("bench"));
         assert!(out.contains("dump"));
         assert!(out.contains("diff"));
+        assert!(out.contains("check"));
     }
 
     #[test]
@@ -132,5 +136,7 @@ mod tests {
         assert!(dump_help.contains("--format"));
         let diff_help = dispatch(["taut", "diff", "--help"]).expect("diff help");
         assert!(diff_help.contains("--json"));
+        let check_help = dispatch(["taut", "check", "--help"]).expect("check help");
+        assert!(check_help.contains("--strict"));
     }
 }
