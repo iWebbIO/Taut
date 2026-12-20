@@ -2,6 +2,7 @@
 #![deny(warnings)]
 
 mod commands;
+mod runtime_cmd;
 
 use std::env;
 use std::process::ExitCode;
@@ -21,8 +22,8 @@ COMMANDS:
     compile    Compile .taut.toml skill manifests into a single .taut bundle
     merge      Merge multiple .taut bundles with deterministic ID remapping & collision checks
     inspect    Inspect .taut bundle size, shard token budgets, tool scopes, and collision audit
-    route      Run zero-token local routing diagnostics (Phase 5: M5.2)
-    run        Execute a .taut bundle via the deterministic harness (Phase 5: M5.2)
+    route      Run zero-token local routing diagnostics against a .taut bundle
+    run        Execute a .taut bundle via the deterministic harness with token-savings report
 
 OPTIONS:
     -h, --help       Print help information
@@ -58,9 +59,8 @@ where
         "compile" => commands::cmd_compile(rest),
         "merge" => commands::cmd_merge(rest),
         "inspect" => commands::cmd_inspect(rest),
-        "route" | "run" => Err(format!(
-            "command '{cmd}' is scheduled for Phase 5 (see ROADMAP.md)"
-        )),
+        "route" => runtime_cmd::cmd_route(rest),
+        "run" => runtime_cmd::cmd_run(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -91,6 +91,8 @@ mod tests {
         assert!(out.contains("compile"));
         assert!(out.contains("merge"));
         assert!(out.contains("inspect"));
+        assert!(out.contains("route"));
+        assert!(out.contains("run"));
     }
 
     #[test]
@@ -107,8 +109,10 @@ mod tests {
     }
 
     #[test]
-    fn scheduled_subcommand_reports_roadmap_status() {
-        let err = dispatch(["taut", "route"]).expect_err("unimplemented command must fail");
-        assert!(err.contains("Phase 5"));
+    fn subcommand_help_works_for_route_and_run() {
+        let route_help = dispatch(["taut", "route", "--help"]).expect("route help");
+        assert!(route_help.contains("--query"));
+        let run_help = dispatch(["taut", "run", "--help"]).expect("run help");
+        assert!(run_help.contains("--trace"));
     }
 }

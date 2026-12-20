@@ -36,5 +36,5 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 ## Phase 5: CLI & End-to-End Verification (`taut-cli`)
 
 - [x] **M5.1 — `taut compile`, `taut merge`, and `taut inspect` Commands**: Build CLI subcommands to compile skill sources into `.taut` bundles, merge bundles, and print human-readable size, shard-token, tool-scope, and collision reports.
-- [ ] **M5.2 — `taut route` & `taut run` Commands**: Add CLI commands for local zero-token routing diagnostics and deterministic harness execution with context-token savings comparison against legacy `SKILL.md`/MCP dumps.
+- [x] **M5.2 — `taut route` & `taut run` Commands**: Add CLI commands for local zero-token routing diagnostics and deterministic harness execution with context-token savings comparison against legacy `SKILL.md`/MCP dumps.
 - [ ] **M5.3 — Reference Multi-Skill Example & Integration Suite**: Ship a multi-skill reference example compiled into a single `.taut` bundle with end-to-end integration tests verifying zero idle context overhead and deterministic execution.
