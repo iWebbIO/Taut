@@ -9,6 +9,7 @@ mod diff_cmd;
 mod dump_cmd;
 mod init_cmd;
 mod lock_cmd;
+mod migrate_cmd;
 mod optimize_cmd;
 mod replay_cmd;
 mod runtime_cmd;
@@ -44,6 +45,7 @@ COMMANDS:
     audit-routing  Evaluate local quantized routing accuracy, confusion pairs, and escape-hatch rates
     lock           Generate or verify a deterministic taut.lock digest pinning manifests and .taut bundle
     optimize       Prune unreachable nodes, unused shards/tools, and duplicate vectors from a .taut bundle
+    migrate        Analyze legacy SKILL.md / JSON tool dumps and scaffold a budget-compliant .taut.toml
 
 OPTIONS:
     -h, --help       Print help information
@@ -91,6 +93,7 @@ where
         "audit-routing" => audit_routing_cmd::cmd_audit_routing(rest),
         "lock" => lock_cmd::cmd_lock(rest),
         "optimize" => optimize_cmd::cmd_optimize(rest),
+        "migrate" => migrate_cmd::cmd_migrate(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -133,6 +136,7 @@ mod tests {
         assert!(out.contains("audit-routing"));
         assert!(out.contains("lock"));
         assert!(out.contains("optimize"));
+        assert!(out.contains("migrate"));
     }
 
     #[test]
@@ -174,5 +178,7 @@ mod tests {
         assert!(lock_help.contains("--check"));
         let opt_help = dispatch(["taut", "optimize", "--help"]).expect("optimize help");
         assert!(opt_help.contains("--dry-run"));
+        let mig_help = dispatch(["taut", "migrate", "--help"]).expect("migrate help");
+        assert!(mig_help.contains("--tools"));
     }
 }
