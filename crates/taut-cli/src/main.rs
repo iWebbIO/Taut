@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
+mod audit_routing_cmd;
 mod bench_cmd;
 mod check_cmd;
 mod commands;
@@ -26,18 +27,19 @@ USAGE:
     taut <COMMAND> [OPTIONS]
 
 COMMANDS:
-    compile    Compile .taut.toml skill manifests into a single .taut bundle
-    merge      Merge multiple .taut bundles with deterministic ID remapping & collision checks
-    inspect    Inspect .taut bundle size, shard token budgets, tool scopes, and collision audit
-    route      Run zero-token local routing diagnostics against a .taut bundle
-    run        Execute a .taut bundle via the deterministic harness with token-savings report
-    bench      Benchmark local quantized routing latency (p50/p99) and token-footprint savings
-    dump       Disassemble a .taut bundle into Mermaid/DOT graph, shard inventory, and tool matrix
-    diff       Compare two .taut bundles for metadata, shard, tool, graph, and vector deltas
-    check      Lint and validate .taut.toml manifests and multi-skill collisions without emitting a bundle
-    replay     Replay an NDJSON ExecutionTrace against a .taut bundle to verify zero regressions
-    init       Scaffold a spec-compliant starter .taut.toml skill manifest (single or workflow)
-    verify     Verify .taut bundle CRC32 integrity and enforce CI size, budget, and side-effect policies
+    compile        Compile .taut.toml skill manifests into a single .taut bundle
+    merge          Merge multiple .taut bundles with deterministic ID remapping & collision checks
+    inspect        Inspect .taut bundle size, shard token budgets, tool scopes, and collision audit
+    route          Run zero-token local routing diagnostics against a .taut bundle
+    run            Execute a .taut bundle via the deterministic harness with token-savings report
+    bench          Benchmark local quantized routing latency (p50/p99) and token-footprint savings
+    dump           Disassemble a .taut bundle into Mermaid/DOT graph, shard inventory, and tool matrix
+    diff           Compare two .taut bundles for metadata, shard, tool, graph, and vector deltas
+    check          Lint and validate .taut.toml manifests and multi-skill collisions without emitting a bundle
+    replay         Replay an NDJSON ExecutionTrace against a .taut bundle to verify zero regressions
+    init           Scaffold a spec-compliant starter .taut.toml skill manifest (single or workflow)
+    verify         Verify .taut bundle CRC32 integrity and enforce CI size, budget, and side-effect policies
+    audit-routing  Evaluate local quantized routing accuracy, confusion pairs, and escape-hatch rates
 
 OPTIONS:
     -h, --help       Print help information
@@ -82,6 +84,7 @@ where
         "replay" => replay_cmd::cmd_replay(rest),
         "init" => init_cmd::cmd_init(rest),
         "verify" => verify_cmd::cmd_verify(rest),
+        "audit-routing" => audit_routing_cmd::cmd_audit_routing(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -121,6 +124,7 @@ mod tests {
         assert!(out.contains("replay"));
         assert!(out.contains("init"));
         assert!(out.contains("verify"));
+        assert!(out.contains("audit-routing"));
     }
 
     #[test]
@@ -156,5 +160,7 @@ mod tests {
         assert!(init_help.contains("--template"));
         let verify_help = dispatch(["taut", "verify", "--help"]).expect("verify help");
         assert!(verify_help.contains("--deny-side-effect"));
+        let audit_help = dispatch(["taut", "audit-routing", "--help"]).expect("audit-routing help");
+        assert!(audit_help.contains("--corpus"));
     }
 }
