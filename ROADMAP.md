@@ -43,6 +43,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 6: v0.2 Hardening, Benchmarks & Tooling
 
-- [ ] **M6.1 — Context-Savings & Routing Latency Benchmark Suite (`taut bench`)**: Add a deterministic zero-dependency benchmark harness measuring local quantized routing latency (p50/p99) and token-footprint reduction across 10+ compiled skills compared against legacy `SKILL.md`/MCP dumps.
+- [x] **M6.1 — Context-Savings & Routing Latency Benchmark Suite (`taut bench`)**: Add a deterministic zero-dependency benchmark harness measuring local quantized routing latency (p50/p99) and token-footprint reduction across 10+ compiled skills compared against legacy `SKILL.md`/MCP dumps.
 - [ ] **M6.2 — Corpus Fuzz & Corruption Property Suite (`taut-format` / `taut-compiler`)**: Add deterministic fuzzing/property tests covering truncated binaries, malformed `.taut.toml` manifests, adversarial UTF-8/escape sequences, and boundary vector dimensions to guarantee panic-free decoding and parsing.
 - [ ] **M6.3 — Bundle Disassembler & Manifest Export (`taut dump`)**: Add a CLI command to export a decoded `.taut` bundle's state graph (Mermaid/DOT), shard inventory, and tool matrix for visual auditing and documentation.

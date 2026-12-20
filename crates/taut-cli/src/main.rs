@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
+mod bench_cmd;
 mod commands;
 mod runtime_cmd;
 
@@ -24,6 +25,7 @@ COMMANDS:
     inspect    Inspect .taut bundle size, shard token budgets, tool scopes, and collision audit
     route      Run zero-token local routing diagnostics against a .taut bundle
     run        Execute a .taut bundle via the deterministic harness with token-savings report
+    bench      Benchmark local quantized routing latency (p50/p99) and token-footprint savings
 
 OPTIONS:
     -h, --help       Print help information
@@ -61,6 +63,7 @@ where
         "inspect" => commands::cmd_inspect(rest),
         "route" => runtime_cmd::cmd_route(rest),
         "run" => runtime_cmd::cmd_run(rest),
+        "bench" => bench_cmd::cmd_bench(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -93,6 +96,7 @@ mod tests {
         assert!(out.contains("inspect"));
         assert!(out.contains("route"));
         assert!(out.contains("run"));
+        assert!(out.contains("bench"));
     }
 
     #[test]
@@ -109,10 +113,12 @@ mod tests {
     }
 
     #[test]
-    fn subcommand_help_works_for_route_and_run() {
+    fn subcommand_help_works_for_route_run_and_bench() {
         let route_help = dispatch(["taut", "route", "--help"]).expect("route help");
         assert!(route_help.contains("--query"));
         let run_help = dispatch(["taut", "run", "--help"]).expect("run help");
         assert!(run_help.contains("--trace"));
+        let bench_help = dispatch(["taut", "bench", "--help"]).expect("bench help");
+        assert!(bench_help.contains("--skills"));
     }
 }
