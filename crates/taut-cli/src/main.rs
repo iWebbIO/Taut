@@ -9,6 +9,7 @@ mod dump_cmd;
 mod init_cmd;
 mod replay_cmd;
 mod runtime_cmd;
+mod verify_cmd;
 
 use std::env;
 use std::process::ExitCode;
@@ -36,6 +37,7 @@ COMMANDS:
     check      Lint and validate .taut.toml manifests and multi-skill collisions without emitting a bundle
     replay     Replay an NDJSON ExecutionTrace against a .taut bundle to verify zero regressions
     init       Scaffold a spec-compliant starter .taut.toml skill manifest (single or workflow)
+    verify     Verify .taut bundle CRC32 integrity and enforce CI size, budget, and side-effect policies
 
 OPTIONS:
     -h, --help       Print help information
@@ -79,6 +81,7 @@ where
         "check" => check_cmd::cmd_check(rest),
         "replay" => replay_cmd::cmd_replay(rest),
         "init" => init_cmd::cmd_init(rest),
+        "verify" => verify_cmd::cmd_verify(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -117,6 +120,7 @@ mod tests {
         assert!(out.contains("check"));
         assert!(out.contains("replay"));
         assert!(out.contains("init"));
+        assert!(out.contains("verify"));
     }
 
     #[test]
@@ -150,5 +154,7 @@ mod tests {
         assert!(replay_help.contains("--trace"));
         let init_help = dispatch(["taut", "init", "--help"]).expect("init help");
         assert!(init_help.contains("--template"));
+        let verify_help = dispatch(["taut", "verify", "--help"]).expect("verify help");
+        assert!(verify_help.contains("--deny-side-effect"));
     }
 }

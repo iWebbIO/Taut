@@ -60,5 +60,5 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 ## Phase 8: v0.4 Authoring, Policy Gates & Routing Audits
 
 - [x] **M8.1 — Skill Manifest Scaffolder (`taut init`)**: Add a CLI command to scaffold valid, spec-compliant `.taut.toml` starter manifests (single-node or multi-node workflows) that immediately pass `taut check --strict` and `taut compile`.
-- [ ] **M8.2 — Bundle Integrity & Policy Gate (`taut verify`)**: Add a CI-focused CLI command to verify `.taut` bundle CRC32 integrity, enforce configurable max-bundle-bytes, max-shard-tokens, max-tools-per-node, and disallowed-side-effect policies, and emit deterministic `--json` audit reports.
+- [x] **M8.2 — Bundle Integrity & Policy Gate (`taut verify`)**: Add a CI-focused CLI command to verify `.taut` bundle CRC32 integrity, enforce configurable max-bundle-bytes, max-shard-tokens, max-tools-per-node, and disallowed-side-effect policies, and emit deterministic `--json` audit reports.
 - [ ] **M8.3 — Routing Confusion Matrix & Trigger Audit (`taut audit-routing`)**: Add a CLI command that evaluates a `.taut` bundle's local quantized router against a labeled query corpus (TSV/JSONL) and reports accuracy, confusion pairs, and escape-hatch rates at 0 LLM tokens.
