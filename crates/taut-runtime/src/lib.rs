@@ -8,6 +8,7 @@ pub mod coprocessor;
 pub mod escape;
 pub mod executor;
 pub mod registers;
+pub mod replay;
 pub mod trace;
 
 pub use context::{
@@ -27,6 +28,10 @@ pub use executor::{
     StepRecord, DEFAULT_MAX_EXECUTION_STEPS,
 };
 pub use registers::{RegisterStore, RegisterValue};
+pub use replay::{
+    parse_trace_ndjson, verify_trace_replay, ReplayConfig, ReplayMismatch, ReplayParseError,
+    ReplayVerification,
+};
 pub use trace::{ExecutionTrace, TokenBudgetSummary, TraceEvent, TraceEventKind};
 
 use taut_format::IDLE_CONTEXT_TOKENS;

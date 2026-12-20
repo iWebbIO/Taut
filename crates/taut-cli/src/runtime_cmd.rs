@@ -179,6 +179,7 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
     let mut bundle_path: Option<PathBuf> = None;
     let mut query: Option<String> = None;
     let mut show_trace = false;
+    let mut trace_out: Option<PathBuf> = None;
     let mut cfg = HarnessConfig::default();
     let mut ambiguity_margin: Option<f32> = None;
 
@@ -194,6 +195,13 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
             }
             "--trace" => {
                 show_trace = true;
+            }
+            "--trace-out" => {
+                i += 1;
+                let val = args
+                    .get(i)
+                    .ok_or_else(|| "missing value for --trace-out".to_string())?;
+                trace_out = Some(PathBuf::from(val));
             }
             "--no-prune" => {
                 cfg.prune_on_transition = false;
@@ -354,6 +362,21 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
         legacy.reduction_pct
     );
 
+    if let Some(dest) = trace_out {
+        if let Some(parent) = dest.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent).map_err(|err| {
+                    format!(
+                        "failed to create trace directory '{}': {err}",
+                        parent.display()
+                    )
+                })?;
+            }
+        }
+        fs::write(&dest, report.trace.to_json_lines().as_bytes())
+            .map_err(|err| format!("failed to write trace to '{}': {err}", dest.display()))?;
+    }
+
     if show_trace {
         let _ = writeln!(out, "\nTRACE (NDJSON)");
         out.push_str(report.trace.to_json_lines().trim_end());
@@ -416,7 +439,7 @@ impl LegacyComparison {
 }
 
 /// Deterministic offline co-processor used by `taut run` for local harness verification.
-struct OfflineSimCoProcessor;
+pub(crate) struct OfflineSimCoProcessor;
 
 impl CoProcessor for OfflineSimCoProcessor {
     fn step(&mut self, request: &NodeRequest) -> Result<CoProcessorResponse, RuntimeError> {
@@ -454,12 +477,12 @@ impl CoProcessor for OfflineSimCoProcessor {
 
 /// Deterministic offline tool simulator that emits verbose raw tool payloads (to demonstrate
 /// dynamic context pruning) alongside compact extracted registers.
-struct OfflineSimToolExecutor {
+pub(crate) struct OfflineSimToolExecutor {
     writes_by_tool: BTreeMap<u32, Vec<String>>,
 }
 
 impl OfflineSimToolExecutor {
-    fn from_bundle(bundle: &TautBundle) -> Self {
+    pub(crate) fn from_bundle(bundle: &TautBundle) -> Self {
         let mut writes_by_tool: BTreeMap<u32, Vec<String>> = BTreeMap::new();
         for node in bundle.graph().nodes() {
             for &tool_id in &node.tool_ids {
@@ -496,7 +519,7 @@ impl ToolExecutor for OfflineSimToolExecutor {
 }
 
 /// Deterministic offline escape handler used by `taut run` when a turn escalates.
-struct OfflineSimEscapeHandler;
+pub(crate) struct OfflineSimEscapeHandler;
 
 impl EscapeHandler for OfflineSimEscapeHandler {
     fn handle_escape(&mut self, request: &EscapeRequest) -> Result<EscapeResolution, RuntimeError> {

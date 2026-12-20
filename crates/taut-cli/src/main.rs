@@ -6,6 +6,7 @@ mod check_cmd;
 mod commands;
 mod diff_cmd;
 mod dump_cmd;
+mod replay_cmd;
 mod runtime_cmd;
 
 use std::env;
@@ -32,6 +33,7 @@ COMMANDS:
     dump       Disassemble a .taut bundle into Mermaid/DOT graph, shard inventory, and tool matrix
     diff       Compare two .taut bundles for metadata, shard, tool, graph, and vector deltas
     check      Lint and validate .taut.toml manifests and multi-skill collisions without emitting a bundle
+    replay     Replay an NDJSON ExecutionTrace against a .taut bundle to verify zero regressions
 
 OPTIONS:
     -h, --help       Print help information
@@ -73,6 +75,7 @@ where
         "dump" => dump_cmd::cmd_dump(rest),
         "diff" => diff_cmd::cmd_diff(rest),
         "check" => check_cmd::cmd_check(rest),
+        "replay" => replay_cmd::cmd_replay(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -109,6 +112,7 @@ mod tests {
         assert!(out.contains("dump"));
         assert!(out.contains("diff"));
         assert!(out.contains("check"));
+        assert!(out.contains("replay"));
     }
 
     #[test]
@@ -138,5 +142,7 @@ mod tests {
         assert!(diff_help.contains("--json"));
         let check_help = dispatch(["taut", "check", "--help"]).expect("check help");
         assert!(check_help.contains("--strict"));
+        let replay_help = dispatch(["taut", "replay", "--help"]).expect("replay help");
+        assert!(replay_help.contains("--trace"));
     }
 }
