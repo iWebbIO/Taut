@@ -1,0 +1,13 @@
+[package]
+name = "taut-format"
+description = "Binary .taut single-file skill bundle format and invariants"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

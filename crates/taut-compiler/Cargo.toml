@@ -1,0 +1,15 @@
+[package]
+name = "taut-compiler"
+description = "Skill source compiler, static validator, and graph/vector merger for Taut"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+taut-format = { path = "../taut-format" }
+taut-router = { path = "../taut-router" }
+
+[lints]
+workspace = true
