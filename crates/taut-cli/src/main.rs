@@ -3,6 +3,7 @@
 
 mod bench_cmd;
 mod commands;
+mod diff_cmd;
 mod dump_cmd;
 mod runtime_cmd;
 
@@ -28,6 +29,7 @@ COMMANDS:
     run        Execute a .taut bundle via the deterministic harness with token-savings report
     bench      Benchmark local quantized routing latency (p50/p99) and token-footprint savings
     dump       Disassemble a .taut bundle into Mermaid/DOT graph, shard inventory, and tool matrix
+    diff       Compare two .taut bundles for metadata, shard, tool, graph, and vector deltas
 
 OPTIONS:
     -h, --help       Print help information
@@ -67,6 +69,7 @@ where
         "run" => runtime_cmd::cmd_run(rest),
         "bench" => bench_cmd::cmd_bench(rest),
         "dump" => dump_cmd::cmd_dump(rest),
+        "diff" => diff_cmd::cmd_diff(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -101,6 +104,7 @@ mod tests {
         assert!(out.contains("run"));
         assert!(out.contains("bench"));
         assert!(out.contains("dump"));
+        assert!(out.contains("diff"));
     }
 
     #[test]
@@ -126,5 +130,7 @@ mod tests {
         assert!(bench_help.contains("--skills"));
         let dump_help = dispatch(["taut", "dump", "--help"]).expect("dump help");
         assert!(dump_help.contains("--format"));
+        let diff_help = dispatch(["taut", "diff", "--help"]).expect("diff help");
+        assert!(diff_help.contains("--json"));
     }
 }
