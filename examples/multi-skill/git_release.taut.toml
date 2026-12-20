@@ -1,0 +1,59 @@
+[skill]
+name = "git_release"
+version = "0.1.0"
+entry_node = "check_ci"
+
+[[triggers]]
+phrase = "verify continuous integration build status and publish release tag"
+target_node = "check_ci"
+min_confidence = 0.50
+priority = 10
+
+[[shards]]
+id = "ci_shard"
+tokens = 35
+prompt = "Check continuous integration workflow results using fetch_ci_status. Extract commit_sha and ci_green registers and prune raw CI logs."
+
+[[shards]]
+id = "tag_shard"
+tokens = 35
+prompt = "Publish the release tag for commit_sha using create_release_tag once ci_green is confirmed and record release_tag concisely."
+
+[[tools]]
+name = "fetch_ci_status"
+side_effect = "read_only"
+schema = '{"type":"object","properties":{"branch":{"type":"string"}},"required":["branch"]}'
+
+[[tools]]
+name = "create_release_tag"
+side_effect = "state_mutating"
+schema = '{"type":"object","properties":{"commit_sha":{"type":"string"},"tag":{"type":"string"}},"required":["commit_sha","tag"]}'
+
+[[nodes]]
+id = "check_ci"
+shard = "ci_shard"
+tools = ["fetch_ci_status"]
+register_writes = ["commit_sha", "ci_green"]
+max_retries = 1
+min_confidence = 0.65
+escape_action = "escalate_to_llm"
+
+[[nodes.transitions]]
+priority = 1
+condition = "tool_success"
+target = "node:tag_release"
+
+[[nodes]]
+id = "tag_release"
+shard = "tag_shard"
+tools = ["create_release_tag"]
+register_reads = ["commit_sha", "ci_green"]
+register_writes = ["release_tag"]
+max_retries = 0
+min_confidence = 0.70
+escape_action = "escalate_to_llm"
+
+[[nodes.transitions]]
+priority = 1
+condition = "always"
+target = "terminal"

@@ -1,0 +1,53 @@
+[skill]
+name = "incident_triage"
+version = "0.1.0"
+entry_node = "inspect_logs"
+
+[[triggers]]
+phrase = "investigate production database outage and check cluster error logs"
+target_node = "inspect_logs"
+min_confidence = 0.50
+priority = 10
+
+[[shards]]
+id = "inspect_shard"
+tokens = 36
+prompt = "Fetch production cluster error logs using fetch_cluster_logs. Extract only ticket_id and severity registers and drop raw log payloads on transition."
+
+[[shards]]
+id = "summary_shard"
+tokens = 34
+prompt = "Report the incident ticket_id and severity concisely to the operator using only the declared state registers without raw stack traces."
+
+[[tools]]
+name = "fetch_cluster_logs"
+side_effect = "read_only"
+schema = '{"type":"object","properties":{"cluster":{"type":"string"},"window_mins":{"type":"integer"}},"required":["cluster"]}'
+
+[[nodes]]
+id = "inspect_logs"
+shard = "inspect_shard"
+tools = ["fetch_cluster_logs"]
+register_writes = ["ticket_id", "severity"]
+max_retries = 1
+min_confidence = 0.65
+escape_action = "escalate_to_llm"
+
+[[nodes.transitions]]
+priority = 1
+condition = "tool_success"
+target = "node:summarize_incident"
+
+[[nodes]]
+id = "summarize_incident"
+shard = "summary_shard"
+tools = []
+register_reads = ["ticket_id", "severity"]
+max_retries = 0
+min_confidence = 0.65
+escape_action = "escalate_to_llm"
+
+[[nodes.transitions]]
+priority = 1
+condition = "always"
+target = "terminal"
