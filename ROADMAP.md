@@ -54,3 +54,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M7.1 — Semantic Bundle Diff (`taut diff`)**: Add a CLI command comparing two `.taut` bundles (metadata, shard token deltas, added/removed/changed tools, state-graph transitions, and routing vector counts) in human-readable and JSON formats for PR and release audits.
 - [x] **M7.2 — Standalone Manifest Static Linter (`taut check`)**: Add a fast CLI command to parse, validate, and check multi-skill trigger collisions across `.taut.toml` manifests without emitting a binary, supporting `--strict` (warnings as errors) and `--json` diagnostics for CI pipelines.
 - [x] **M7.3 — Deterministic Trace Replay & Regression Verifier (`taut replay`)**: Add a CLI command and runtime verifier that replays an exported NDJSON `ExecutionTrace` against a `.taut` bundle to assert identical routing decisions, register transitions, and token budgets across bundle upgrades.
+
+---
+
+## Phase 8: v0.4 Authoring, Policy Gates & Routing Audits
+
+- [ ] **M8.1 — Skill Manifest Scaffolder (`taut init`)**: Add a CLI command to scaffold valid, spec-compliant `.taut.toml` starter manifests (single-node or multi-node workflows) that immediately pass `taut check --strict` and `taut compile`.
+- [ ] **M8.2 — Bundle Integrity & Policy Gate (`taut verify`)**: Add a CI-focused CLI command to verify `.taut` bundle CRC32 integrity, enforce configurable max-bundle-bytes, max-shard-tokens, max-tools-per-node, and disallowed-side-effect policies, and emit deterministic `--json` audit reports.
+- [ ] **M8.3 — Routing Confusion Matrix & Trigger Audit (`taut audit-routing`)**: Add a CLI command that evaluates a `.taut` bundle's local quantized router against a labeled query corpus (TSV/JSONL) and reports accuracy, confusion pairs, and escape-hatch rates at 0 LLM tokens.

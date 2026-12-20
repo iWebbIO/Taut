@@ -18,10 +18,20 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-format` | Binary `.taut` v1 container, header/section directory, IEEE CRC32 integrity checks, codecs for metadata, shards, tools, quantized vectors, and state graphs, plus deterministic corruption/truncation fuzz tests |
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
-| `crates/taut-runtime` | Deterministic `StateMachineExecutor`, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, and NDJSON `ExecutionTrace` |
-| `crates/taut-cli` | Single binary (`taut`) implementing `compile`, `merge`, `inspect`, `route`, `run`, `bench`, and `dump` |
+| `crates/taut-runtime` | Deterministic `StateMachineExecutor`, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
+| `crates/taut-cli` | Single binary (`taut`) implementing `compile`, `merge`, `inspect`, `route`, `run`, `bench`, `dump`, `diff`, `check`, and `replay` |
 
 ## Quickstart
+
+Lint and validate `.taut.toml` skill manifests (including multi-skill trigger collision checks) before compiling:
+
+```bash
+cargo run -p taut-cli -- check \
+  examples/multi-skill/incident_triage.taut.toml \
+  examples/multi-skill/billing_refund.taut.toml \
+  examples/multi-skill/git_release.taut.toml \
+  --strict
+```
 
 Compile the 3-skill reference example (`examples/multi-skill/`) into a single `.taut` bundle:
 
@@ -32,7 +42,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.2.0
+  --version 0.3.0
 ```
 
 Inspect CRC32 integrity, shard token budgets, tool scopes, and pairwise trigger collisions:
@@ -49,6 +59,13 @@ cargo run -p taut-cli -- dump /tmp/multi-skill.taut --format mermaid
 cargo run -p taut-cli -- dump /tmp/multi-skill.taut --format dot --out /tmp/multi-skill.dot
 ```
 
+Compare two compiled `.taut` bundles semantically (metadata, shard token deltas, tools, state graph, and routing vectors):
+
+```bash
+cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut
+cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut --json
+```
+
 Run zero-token local routing diagnostics:
 
 ```bash
@@ -56,12 +73,16 @@ cargo run -p taut-cli -- route /tmp/multi-skill.taut \
   --query "investigate production database outage and check cluster error logs"
 ```
 
-Execute the deterministic harness with NDJSON trace output and legacy `SKILL.md`/MCP token-savings comparison:
+Execute the deterministic harness, export an NDJSON trace baseline, and replay it across bundle upgrades to verify zero regressions:
 
 ```bash
 cargo run -p taut-cli -- run /tmp/multi-skill.taut \
   --query "refund customer billing invoice and reverse duplicate stripe charge" \
-  --trace
+  --trace-out /tmp/refund-baseline.ndjson
+
+cargo run -p taut-cli -- replay /tmp/multi-skill.taut \
+  --trace /tmp/refund-baseline.ndjson \
+  --query "refund customer billing invoice and reverse duplicate stripe charge"
 ```
 
 Benchmark local `int8` routing latency (p50/p99) and token-footprint reduction across 12 compiled skills:
@@ -92,6 +113,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1/v0.2 milestones and upcoming v0.3 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.3 milestones and upcoming v0.4 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough
