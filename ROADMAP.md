@@ -68,5 +68,5 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 ## Phase 9: v0.5 Reproducibility, Optimization & Migration
 
 - [x] **M9.1 — Bundle Integrity Lockfile (`taut lock`)**: Add a deterministic zero-dependency lockfile generator and verifier (`taut.lock`) pinning source `.taut.toml` SHA-256 digests, compiler configuration, and output `.taut` bundle CRC32/SHA-256 checksums for reproducible CI builds.
-- [ ] **M9.2 — Bundle Pruning & Dead-Code Optimizer (`taut optimize`)**: Add a compiler optimization pass and CLI command to strip unreachable nodes, unused shards/tools, and redundant low-priority duplicate vectors from a `.taut` bundle while preserving deterministic routing and CRC32 integrity.
+- [x] **M9.2 — Bundle Pruning & Dead-Code Optimizer (`taut optimize`)**: Add a compiler optimization pass and CLI command to strip unreachable nodes, unused shards/tools, and redundant low-priority duplicate vectors from a `.taut` bundle while preserving deterministic routing and CRC32 integrity.
 - [ ] **M9.3 — Legacy `SKILL.md` Migration Analyzer (`taut migrate`)**: Add a CLI command that analyzes legacy `SKILL.md` prompt files and JSON tool-schema dumps, measures their idle token footprint, and scaffolds a budget-compliant `.taut.toml` migration skeleton with estimated context savings.

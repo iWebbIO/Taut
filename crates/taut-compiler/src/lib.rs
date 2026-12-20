@@ -1,10 +1,11 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
-//! Skill manifest parser, static validator, graph/vector merger, and `.taut` emitter.
+//! Skill manifest parser, static validator, graph/vector merger, optimizer, and `.taut` emitter.
 
 pub mod manifest;
 pub mod merger;
+pub mod optimizer;
 pub mod pipeline;
 pub mod validator;
 
@@ -17,6 +18,7 @@ pub use merger::{
     merge_manifests, qualify_id, MergeError, MergedGraph, MergedHook, MergedNode, MergedShard,
     MergedTool, MergedTransition, MergedTrigger, TriggerCollision,
 };
+pub use optimizer::{optimize_bundle, OptimizeArtifact, OptimizeConfig, OptimizeStats};
 pub use pipeline::{
     compile_manifests, compile_sources, emit_bundle, CompileArtifact, CompileError, CompileOptions,
     SymbolTable,

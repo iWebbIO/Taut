@@ -9,6 +9,7 @@ mod diff_cmd;
 mod dump_cmd;
 mod init_cmd;
 mod lock_cmd;
+mod optimize_cmd;
 mod replay_cmd;
 mod runtime_cmd;
 mod verify_cmd;
@@ -42,6 +43,7 @@ COMMANDS:
     verify         Verify .taut bundle CRC32 integrity and enforce CI size, budget, and side-effect policies
     audit-routing  Evaluate local quantized routing accuracy, confusion pairs, and escape-hatch rates
     lock           Generate or verify a deterministic taut.lock digest pinning manifests and .taut bundle
+    optimize       Prune unreachable nodes, unused shards/tools, and duplicate vectors from a .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -88,6 +90,7 @@ where
         "verify" => verify_cmd::cmd_verify(rest),
         "audit-routing" => audit_routing_cmd::cmd_audit_routing(rest),
         "lock" => lock_cmd::cmd_lock(rest),
+        "optimize" => optimize_cmd::cmd_optimize(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -129,6 +132,7 @@ mod tests {
         assert!(out.contains("verify"));
         assert!(out.contains("audit-routing"));
         assert!(out.contains("lock"));
+        assert!(out.contains("optimize"));
     }
 
     #[test]
@@ -168,5 +172,7 @@ mod tests {
         assert!(audit_help.contains("--corpus"));
         let lock_help = dispatch(["taut", "lock", "--help"]).expect("lock help");
         assert!(lock_help.contains("--check"));
+        let opt_help = dispatch(["taut", "optimize", "--help"]).expect("optimize help");
+        assert!(opt_help.contains("--dry-run"));
     }
 }
