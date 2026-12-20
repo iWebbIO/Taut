@@ -5,8 +5,10 @@
 
 pub mod context;
 pub mod coprocessor;
+pub mod escape;
 pub mod executor;
 pub mod registers;
+pub mod trace;
 
 pub use context::{
     estimate_tokens, AssembledContext, ContextAccounting, ContextPruner, JitContextAssembler,
@@ -16,11 +18,16 @@ pub use coprocessor::{
     CoProcessor, CoProcessorResponse, MockCoProcessor, MockToolExecutor, NodeRequest,
     RecordedToolCall, ScopedTool, ToolCallRequest, ToolExecutionResult, ToolExecutor,
 };
+pub use escape::{
+    EscapeController, EscapeDirective, EscapeHandler, EscapeRequest, EscapeResolution,
+    MockEscapeHandler, DEFAULT_MAX_FALLBACK_HOPS,
+};
 pub use executor::{
     EscapeTrigger, ExecutionReport, ExecutionStatus, RuntimeError, StateMachineExecutor,
     StepRecord, DEFAULT_MAX_EXECUTION_STEPS,
 };
 pub use registers::{RegisterStore, RegisterValue};
+pub use trace::{ExecutionTrace, TokenBudgetSummary, TraceEvent, TraceEventKind};
 
 use taut_format::IDLE_CONTEXT_TOKENS;
 use taut_router::local_routing_llm_tokens;
@@ -34,6 +41,8 @@ pub struct HarnessConfig {
     pub prune_on_transition: bool,
     /// Hard upper bound on executed state-machine steps per turn.
     pub max_steps: usize,
+    /// Maximum consecutive `FallbackNode` hops before forcing terminal escalation.
+    pub max_fallback_hops: u8,
 }
 
 impl Default for HarnessConfig {
@@ -42,6 +51,7 @@ impl Default for HarnessConfig {
             max_node_retries: 2,
             prune_on_transition: true,
             max_steps: DEFAULT_MAX_EXECUTION_STEPS,
+            max_fallback_hops: DEFAULT_MAX_FALLBACK_HOPS,
         }
     }
 }
@@ -61,6 +71,7 @@ mod tests {
         assert!(cfg.prune_on_transition);
         assert_eq!(cfg.max_node_retries, 2);
         assert_eq!(cfg.max_steps, DEFAULT_MAX_EXECUTION_STEPS);
+        assert_eq!(cfg.max_fallback_hops, DEFAULT_MAX_FALLBACK_HOPS);
         assert_eq!(idle_context_overhead(), 0);
     }
 }
