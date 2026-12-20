@@ -46,3 +46,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M6.1 — Context-Savings & Routing Latency Benchmark Suite (`taut bench`)**: Add a deterministic zero-dependency benchmark harness measuring local quantized routing latency (p50/p99) and token-footprint reduction across 10+ compiled skills compared against legacy `SKILL.md`/MCP dumps.
 - [x] **M6.2 — Corpus Fuzz & Corruption Property Suite (`taut-format` / `taut-compiler`)**: Add deterministic fuzzing/property tests covering truncated binaries, malformed `.taut.toml` manifests, adversarial UTF-8/escape sequences, and boundary vector dimensions to guarantee panic-free decoding and parsing.
 - [x] **M6.3 — Bundle Disassembler & Manifest Export (`taut dump`)**: Add a CLI command to export a decoded `.taut` bundle's state graph (Mermaid/DOT), shard inventory, and tool matrix for visual auditing and documentation.
+
+---
+
+## Phase 7: v0.3 Auditing, Linting & Replay
+
+- [ ] **M7.1 — Semantic Bundle Diff (`taut diff`)**: Add a CLI command comparing two `.taut` bundles (metadata, shard token deltas, added/removed/changed tools, state-graph transitions, and routing vector counts) in human-readable and JSON formats for PR and release audits.
+- [ ] **M7.2 — Standalone Manifest Static Linter (`taut check`)**: Add a fast CLI command to parse, validate, and check multi-skill trigger collisions across `.taut.toml` manifests without emitting a binary, supporting `--strict` (warnings as errors) and `--json` diagnostics for CI pipelines.
+- [ ] **M7.3 — Deterministic Trace Replay & Regression Verifier (`taut replay`)**: Add a CLI command and runtime verifier that replays an exported NDJSON `ExecutionTrace` against a `.taut` bundle to assert identical routing decisions, register transitions, and token budgets across bundle upgrades.
