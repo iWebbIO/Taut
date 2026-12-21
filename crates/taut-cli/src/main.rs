@@ -15,6 +15,7 @@ mod init_cmd;
 mod lock_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
+mod profile_cmd;
 mod replay_cmd;
 mod runtime_cmd;
 mod sign_cmd;
@@ -58,6 +59,7 @@ COMMANDS:
     compat         Check contract compatibility between old and new .taut bundles for breaking changes
     catalog        Scan a directory of .taut bundles and emit a deterministic JSON/Markdown catalog
     explain-route  Explain zero-token quantized routing scores, bucket attributions, and margin deltas
+    profile        Profile exact byte ownership across sections, heaviest entities, and optimization headroom
 
 OPTIONS:
     -h, --help       Print help information
@@ -112,6 +114,7 @@ where
         "compat" => compat_cmd::cmd_compat(rest),
         "catalog" => catalog_cmd::cmd_catalog(rest),
         "explain-route" => explain_route_cmd::cmd_explain_route(rest),
+        "profile" => profile_cmd::cmd_profile(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -161,6 +164,7 @@ mod tests {
         assert!(out.contains("compat"));
         assert!(out.contains("catalog"));
         assert!(out.contains("explain-route"));
+        assert!(out.contains("profile"));
     }
 
     #[test]
