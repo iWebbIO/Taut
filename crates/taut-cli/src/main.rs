@@ -17,6 +17,7 @@ mod init_cmd;
 mod lock_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
+mod patch_cmd;
 mod profile_cmd;
 mod replay_cmd;
 mod runtime_cmd;
@@ -64,6 +65,7 @@ COMMANDS:
     profile        Profile exact byte ownership across sections, heaviest entities, and optimization headroom
     doctor         Run unified CI health check (CRC32, budgets, collisions, headroom, HMAC signature)
     fmt            Canonically format or check .taut.toml skill manifests deterministically
+    patch          Deterministically patch .taut bundle metadata, routing thresholds, and escape policies
 
 OPTIONS:
     -h, --help       Print help information
@@ -121,6 +123,7 @@ where
         "profile" => profile_cmd::cmd_profile(rest),
         "doctor" => doctor_cmd::cmd_doctor(rest),
         "fmt" => fmt_cmd::cmd_fmt(rest),
+        "patch" => patch_cmd::cmd_patch(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -173,6 +176,7 @@ mod tests {
         assert!(out.contains("profile"));
         assert!(out.contains("doctor"));
         assert!(out.contains("fmt"));
+        assert!(out.contains("patch"));
     }
 
     #[test]
@@ -218,5 +222,7 @@ mod tests {
         assert!(mig_help.contains("--tools"));
         let fmt_help = dispatch(["taut", "fmt", "--help"]).expect("fmt help");
         assert!(fmt_help.contains("--check"));
+        let patch_help = dispatch(["taut", "patch", "--help"]).expect("patch help");
+        assert!(patch_help.contains("--min-confidence"));
     }
 }
