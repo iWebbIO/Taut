@@ -13,6 +13,7 @@ mod dump_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
 mod fmt_cmd;
+mod gen_corpus_cmd;
 mod init_cmd;
 mod lock_cmd;
 mod migrate_cmd;
@@ -66,6 +67,7 @@ COMMANDS:
     doctor         Run unified CI health check (CRC32, budgets, collisions, headroom, HMAC signature)
     fmt            Canonically format or check .taut.toml skill manifests deterministically
     patch          Deterministically patch .taut bundle metadata, routing thresholds, and escape policies
+    gen-corpus     Synthesize a deterministic offline TSV/JSONL routing evaluation corpus from a .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -124,6 +126,7 @@ where
         "doctor" => doctor_cmd::cmd_doctor(rest),
         "fmt" => fmt_cmd::cmd_fmt(rest),
         "patch" => patch_cmd::cmd_patch(rest),
+        "gen-corpus" => gen_corpus_cmd::cmd_gen_corpus(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -177,6 +180,7 @@ mod tests {
         assert!(out.contains("doctor"));
         assert!(out.contains("fmt"));
         assert!(out.contains("patch"));
+        assert!(out.contains("gen-corpus"));
     }
 
     #[test]
@@ -224,5 +228,7 @@ mod tests {
         assert!(fmt_help.contains("--check"));
         let patch_help = dispatch(["taut", "patch", "--help"]).expect("patch help");
         assert!(patch_help.contains("--min-confidence"));
+        let corpus_help = dispatch(["taut", "gen-corpus", "--help"]).expect("gen-corpus help");
+        assert!(corpus_help.contains("--variants"));
     }
 }
