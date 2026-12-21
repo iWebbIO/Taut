@@ -107,6 +107,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 14: v1.0 Production Readiness, Stability & Release Engineering
 
-- [ ] **M14.1 — Format v1.0 Conformance & Wire-Stability Matrix (`taut-format`)**: Add a committed golden v1.0 binary conformance fixture and deterministic wire-layout test suite locking header magic/version bytes, section directory offsets, CRC32 stability, and decode compatibility invariants in CI.
+- [x] **M14.1 — Format v1.0 Conformance & Wire-Stability Matrix (`taut-format`)**: Add a committed golden v1.0 binary conformance fixture and deterministic wire-layout test suite locking header magic/version bytes, section directory offsets, CRC32 stability, and decode compatibility invariants in CI.
 - [ ] **M14.2 — Unified Pre-Release Readiness Gate (`taut release-check`)**: Add a single-command v1.0 release gate (`taut release-check <BUNDLE.taut> [--lock <FILE>] [--sig <FILE>] [--hmac-key-file <FILE>] [--corpus <FILE>] [--json]`) chaining health checks, lockfile verification, detached HMAC provenance, and routing accuracy thresholds into one deterministic pass/fail verdict.
 - [ ] **M14.3 — Deterministic Shell Completions & CLI Reference Generator (`taut completions`)**: Add a zero-dependency CLI command (`taut completions <bash|zsh|fish|markdown>`) emitting deterministic shell completion scripts and a synchronized Markdown CLI reference directly from the `taut` command registry.
