@@ -7,6 +7,7 @@ mod catalog_cmd;
 mod check_cmd;
 mod commands;
 mod compat_cmd;
+mod completions_cmd;
 mod diff_cmd;
 mod doctor_cmd;
 mod dump_cmd;
@@ -70,6 +71,7 @@ COMMANDS:
     patch          Deterministically patch .taut bundle metadata, routing thresholds, and escape policies
     gen-corpus     Synthesize a deterministic offline TSV/JSONL routing evaluation corpus from a .taut bundle
     release-check  Run unified v1.0 pre-release gate (doctor, lock, compat, HMAC sig, routing corpus)
+    completions    Generate deterministic bash/zsh/fish shell completions or Markdown CLI reference
 
 OPTIONS:
     -h, --help       Print help information
@@ -130,6 +132,7 @@ where
         "patch" => patch_cmd::cmd_patch(rest),
         "gen-corpus" => gen_corpus_cmd::cmd_gen_corpus(rest),
         "release-check" => release_check_cmd::cmd_release_check(rest),
+        "completions" => completions_cmd::cmd_completions(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -185,6 +188,7 @@ mod tests {
         assert!(out.contains("patch"));
         assert!(out.contains("gen-corpus"));
         assert!(out.contains("release-check"));
+        assert!(out.contains("completions"));
     }
 
     #[test]
@@ -236,5 +240,7 @@ mod tests {
         assert!(corpus_help.contains("--variants"));
         let rel_help = dispatch(["taut", "release-check", "--help"]).expect("release-check help");
         assert!(rel_help.contains("--baseline"));
+        let comp_help = dispatch(["taut", "completions", "--help"]).expect("completions help");
+        assert!(comp_help.contains("markdown"));
     }
 }

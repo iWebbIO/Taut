@@ -1,0 +1,459 @@
+use std::fmt::Write as _;
+use std::fs;
+use std::path::PathBuf;
+
+const COMPLETIONS_USAGE: &str = "\
+USAGE:
+    taut completions <bash|zsh|fish|markdown> [OPTIONS]
+
+OPTIONS:
+    -o, --out <FILE>    Write generated completions/reference to FILE (default: stdout)
+    -h, --help          Print help for completions";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CompletionTarget {
+    Bash,
+    Zsh,
+    Fish,
+    Markdown,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct CommandSpec {
+    pub name: &'static str,
+    pub summary: &'static str,
+    pub flags: &'static [&'static str],
+}
+
+pub const COMMAND_REGISTRY: &[CommandSpec] = &[
+    CommandSpec {
+        name: "compile",
+        summary: "Compile .taut.toml skill manifests into a single .taut bundle",
+        flags: &["-o", "--out", "--name", "--version", "--vector-dim", "--collision-threshold", "--strict"],
+    },
+    CommandSpec {
+        name: "merge",
+        summary: "Merge multiple .taut bundles with deterministic ID remapping & collision checks",
+        flags: &["-o", "--out", "--name", "--version", "--collision-threshold"],
+    },
+    CommandSpec {
+        name: "inspect",
+        summary: "Inspect .taut bundle size, shard token budgets, tool scopes, and collision audit",
+        flags: &["--collision-threshold", "--json"],
+    },
+    CommandSpec {
+        name: "route",
+        summary: "Run zero-token local routing diagnostics against a .taut bundle",
+        flags: &["--query", "--top-k", "--ambiguity-margin", "--json"],
+    },
+    CommandSpec {
+        name: "run",
+        summary: "Execute a .taut bundle via the deterministic harness with token-savings report",
+        flags: &["--query", "--trace-out", "--deny-side-effect", "--allow-tool", "--json"],
+    },
+    CommandSpec {
+        name: "bench",
+        summary: "Benchmark local quantized routing latency (p50/p99) and token-footprint savings",
+        flags: &["--skills", "--iterations", "--vector-dim", "--json"],
+    },
+    CommandSpec {
+        name: "dump",
+        summary: "Disassemble a .taut bundle into Mermaid/DOT graph, shard inventory, and tool matrix",
+        flags: &["--format", "-o", "--out"],
+    },
+    CommandSpec {
+        name: "diff",
+        summary: "Compare two .taut bundles for metadata, shard, tool, graph, and vector deltas",
+        flags: &["--json"],
+    },
+    CommandSpec {
+        name: "check",
+        summary: "Lint and validate .taut.toml manifests and multi-skill collisions without emitting a bundle",
+        flags: &["--strict", "--collision-threshold", "--json"],
+    },
+    CommandSpec {
+        name: "replay",
+        summary: "Replay an NDJSON ExecutionTrace against a .taut bundle to verify zero regressions",
+        flags: &["--trace", "--query", "--json"],
+    },
+    CommandSpec {
+        name: "init",
+        summary: "Scaffold a spec-compliant starter .taut.toml skill manifest (single or workflow)",
+        flags: &["--template", "-o", "--out", "--force"],
+    },
+    CommandSpec {
+        name: "verify",
+        summary: "Verify .taut bundle CRC32 integrity and enforce CI size, budget, and side-effect policies",
+        flags: &[
+            "--sig",
+            "--hmac-key-file",
+            "--hmac-key-env",
+            "--require-reproducible",
+            "--max-bundle-bytes",
+            "--max-shard-tokens",
+            "--max-tools-per-node",
+            "--deny-side-effect",
+            "--json",
+        ],
+    },
+    CommandSpec {
+        name: "audit-routing",
+        summary: "Evaluate local quantized routing accuracy, confusion pairs, and escape-hatch rates",
+        flags: &["-c", "--corpus", "--format", "--ambiguity-margin", "--min-accuracy", "--max-escape-rate", "--json"],
+    },
+    CommandSpec {
+        name: "lock",
+        summary: "Generate or verify a deterministic taut.lock digest pinning manifests and .taut bundle",
+        flags: &["-b", "--bundle", "-o", "--out", "--check", "--vector-dim", "--collision-threshold", "--json"],
+    },
+    CommandSpec {
+        name: "optimize",
+        summary: "Prune unreachable nodes, unused shards/tools, and duplicate vectors from a .taut bundle",
+        flags: &["-o", "--out", "--dry-run", "--json"],
+    },
+    CommandSpec {
+        name: "migrate",
+        summary: "Analyze legacy SKILL.md / JSON tool dumps and scaffold a budget-compliant .taut.toml",
+        flags: &["--tools", "-o", "--out", "--name", "--json"],
+    },
+    CommandSpec {
+        name: "extract",
+        summary: "Extract a single skill or entry-node subset, or split a multi-skill .taut bundle",
+        flags: &["--skill", "--entry-node", "-o", "--out", "--split-dir", "--json"],
+    },
+    CommandSpec {
+        name: "sim",
+        summary: "Simulate a scripted multi-turn JSONL session with register-isolation and token metrics",
+        flags: &["--script", "--max-escape-rate", "--deny-side-effect", "--allow-tool", "--json"],
+    },
+    CommandSpec {
+        name: "sign",
+        summary: "Generate a detached HMAC-SHA256 provenance signature (.taut.sig) for a .taut bundle",
+        flags: &["--key-file", "--key-env", "--key-id", "--signer", "-o", "--out", "--json"],
+    },
+    CommandSpec {
+        name: "compat",
+        summary: "Check contract compatibility between old and new .taut bundles for breaking changes",
+        flags: &["--strict", "--json"],
+    },
+    CommandSpec {
+        name: "catalog",
+        summary: "Scan a directory of .taut bundles and emit a deterministic JSON/Markdown catalog",
+        flags: &["--format", "-o", "--out", "--recursive"],
+    },
+    CommandSpec {
+        name: "explain-route",
+        summary: "Explain zero-token quantized routing scores, bucket attributions, and margin deltas",
+        flags: &["--query", "--top-k", "--top-buckets", "--ambiguity-margin", "--json"],
+    },
+    CommandSpec {
+        name: "profile",
+        summary: "Profile exact byte ownership across sections, heaviest entities, and optimization headroom",
+        flags: &["--top", "--json"],
+    },
+    CommandSpec {
+        name: "doctor",
+        summary: "Run unified CI health check (CRC32, budgets, collisions, headroom, HMAC signature)",
+        flags: &["--sig", "--hmac-key-file", "--hmac-key-env", "--collision-threshold", "--max-bundle-bytes", "--strict", "--json"],
+    },
+    CommandSpec {
+        name: "fmt",
+        summary: "Canonically format or check .taut.toml skill manifests deterministically",
+        flags: &["--check", "-w", "--write", "--sort", "--json"],
+    },
+    CommandSpec {
+        name: "patch",
+        summary: "Deterministically patch .taut bundle metadata, routing thresholds, and escape policies",
+        flags: &[
+            "-o",
+            "--out",
+            "--name",
+            "--version",
+            "--compiler-version",
+            "--epoch",
+            "--min-confidence",
+            "--priority",
+            "--target-node",
+            "--escape-min-confidence",
+            "--max-retries",
+            "--node",
+            "--dry-run",
+            "--json",
+        ],
+    },
+    CommandSpec {
+        name: "gen-corpus",
+        summary: "Synthesize a deterministic offline TSV/JSONL routing evaluation corpus from a .taut bundle",
+        flags: &["-o", "--out", "--format", "-m", "--manifest", "--variants", "--negatives", "--no-header", "--json"],
+    },
+    CommandSpec {
+        name: "release-check",
+        summary: "Run unified v1.0 pre-release gate (doctor, lock, compat, HMAC sig, routing corpus)",
+        flags: &[
+            "--lock",
+            "--baseline",
+            "--corpus",
+            "--min-accuracy",
+            "--max-escape-rate",
+            "--sig",
+            "--hmac-key-file",
+            "--hmac-key-env",
+            "--collision-threshold",
+            "--max-bundle-bytes",
+            "--strict",
+            "--json",
+        ],
+    },
+    CommandSpec {
+        name: "completions",
+        summary: "Generate deterministic bash/zsh/fish shell completions or Markdown CLI reference",
+        flags: &["-o", "--out"],
+    },
+];
+
+pub fn cmd_completions(args: &[String]) -> Result<String, String> {
+    if args.is_empty() || args.iter().any(|a| a == "-h" || a == "--help") {
+        return Ok(COMPLETIONS_USAGE.to_owned());
+    }
+
+    let mut target: Option<CompletionTarget> = None;
+    let mut out_path: Option<PathBuf> = None;
+
+    let mut i = 0usize;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-o" | "--out" => {
+                i += 1;
+                let val = args
+                    .get(i)
+                    .ok_or_else(|| "missing value for `-o/--out`".to_owned())?;
+                out_path = Some(PathBuf::from(val));
+            }
+            other if other.starts_with('-') => {
+                return Err(format!(
+                    "unknown option '{other}' for `taut completions`. Run `taut completions --help`."
+                ));
+            }
+            raw => {
+                if target.is_some() {
+                    return Err(format!(
+                        "unexpected extra argument `{raw}`. Expected one of: bash, zsh, fish, markdown."
+                    ));
+                }
+                target = Some(match raw.to_ascii_lowercase().as_str() {
+                    "bash" => CompletionTarget::Bash,
+                    "zsh" => CompletionTarget::Zsh,
+                    "fish" => CompletionTarget::Fish,
+                    "markdown" | "md" => CompletionTarget::Markdown,
+                    _ => {
+                        return Err(format!(
+                            "unsupported completion target `{raw}` (expected bash, zsh, fish, or markdown)"
+                        ));
+                    }
+                });
+            }
+        }
+        i += 1;
+    }
+
+    let target = target.ok_or_else(|| {
+        "missing target <bash|zsh|fish|markdown>. Run `taut completions --help`.".to_owned()
+    })?;
+
+    let content = render_completions(target);
+    if let Some(path) = out_path {
+        fs::write(&path, &content)
+            .map_err(|e| format!("failed to write `{}`: {e}", path.display()))?;
+        Ok(format!(
+            "taut completions: wrote {} ({} bytes, {} commands)",
+            path.display(),
+            content.len(),
+            COMMAND_REGISTRY.len()
+        ))
+    } else {
+        Ok(content.trim_end_matches('\n').to_owned())
+    }
+}
+
+pub fn render_completions(target: CompletionTarget) -> String {
+    match target {
+        CompletionTarget::Bash => render_bash(),
+        CompletionTarget::Zsh => render_zsh(),
+        CompletionTarget::Fish => render_fish(),
+        CompletionTarget::Markdown => render_markdown(),
+    }
+}
+
+fn render_bash() -> String {
+    let mut out = String::new();
+    let names: Vec<&str> = COMMAND_REGISTRY.iter().map(|c| c.name).collect();
+    let _ = writeln!(
+        out,
+        "# Bash completion for taut (generated by `taut completions bash`)"
+    );
+    let _ = writeln!(out, "_taut_completions() {{");
+    let _ = writeln!(out, "    local cur prev cmd");
+    let _ = writeln!(out, "    COMPREPLY=()");
+    let _ = writeln!(out, "    cur=\"${{COMP_WORDS[COMP_CWORD]}}\"");
+    let _ = writeln!(out, "    prev=\"${{COMP_WORDS[COMP_CWORD-1]}}\"");
+    let _ = writeln!(out, "    if [[ ${{COMP_CWORD}} -eq 1 ]]; then");
+    let _ = writeln!(
+        out,
+        "        COMPREPLY=( $(compgen -W \"{} -h --help -V --version\" -- \"${{cur}}\") )",
+        names.join(" ")
+    );
+    let _ = writeln!(out, "        return 0");
+    let _ = writeln!(out, "    fi");
+    let _ = writeln!(out, "    cmd=\"${{COMP_WORDS[1]}}\"");
+    let _ = writeln!(out, "    case \"${{cmd}}\" in");
+    for spec in COMMAND_REGISTRY {
+        let mut opts = spec.flags.join(" ");
+        if !opts.is_empty() {
+            opts.push(' ');
+        }
+        opts.push_str("-h --help");
+        let _ = writeln!(out, "        {})", spec.name);
+        let _ = writeln!(
+            out,
+            "            COMPREPLY=( $(compgen -W \"{opts}\" -- \"${{cur}}\") )"
+        );
+        let _ = writeln!(out, "            ;;");
+    }
+    let _ = writeln!(out, "    esac");
+    let _ = writeln!(out, "}}");
+    let _ = writeln!(out, "complete -o default -F _taut_completions taut");
+    out
+}
+
+fn render_zsh() -> String {
+    let mut out = String::new();
+    let _ = writeln!(out, "#compdef taut");
+    let _ = writeln!(
+        out,
+        "# Zsh completion for taut (generated by `taut completions zsh`)"
+    );
+    let _ = writeln!(out, "_taut() {{");
+    let _ = writeln!(out, "    local -a commands");
+    let _ = writeln!(out, "    commands=(");
+    for spec in COMMAND_REGISTRY {
+        let escaped = spec.summary.replace('\'', "'\\''");
+        let _ = writeln!(out, "        '{}:{}'", spec.name, escaped);
+    }
+    let _ = writeln!(out, "    )");
+    let _ = writeln!(out, "    if (( CURRENT == 2 )); then");
+    let _ = writeln!(out, "        _describe 'command' commands");
+    let _ = writeln!(out, "        return");
+    let _ = writeln!(out, "    fi");
+    let _ = writeln!(out, "    case \"$words[2]\" in");
+    for spec in COMMAND_REGISTRY {
+        let _ = write!(out, "        {}) _arguments", spec.name);
+        for flag in spec.flags {
+            let _ = write!(out, " '{flag}'");
+        }
+        let _ = writeln!(
+            out,
+            " '-h[Print help]' '--help[Print help]' '*:file:_files' ;;"
+        );
+    }
+    let _ = writeln!(out, "    esac");
+    let _ = writeln!(out, "}}");
+    let _ = writeln!(out, "compdef _taut taut");
+    out
+}
+
+fn render_fish() -> String {
+    let mut out = String::new();
+    let _ = writeln!(
+        out,
+        "# Fish completion for taut (generated by `taut completions fish`)"
+    );
+    let _ = writeln!(out, "complete -c taut -f");
+    for spec in COMMAND_REGISTRY {
+        let escaped = spec.summary.replace('\'', "\\'");
+        let _ = writeln!(
+            out,
+            "complete -c taut -n '__fish_use_subcommand' -a '{}' -d '{}'",
+            spec.name, escaped
+        );
+        for flag in spec.flags {
+            if let Some(long) = flag.strip_prefix("--") {
+                let _ = writeln!(
+                    out,
+                    "complete -c taut -n '__fish_seen_subcommand_from {}' -l '{}'",
+                    spec.name, long
+                );
+            } else if let Some(short) = flag.strip_prefix('-') {
+                let _ = writeln!(
+                    out,
+                    "complete -c taut -n '__fish_seen_subcommand_from {}' -s '{}'",
+                    spec.name, short
+                );
+            }
+        }
+    }
+    out
+}
+
+fn render_markdown() -> String {
+    let mut out = String::new();
+    let _ = writeln!(out, "# `taut` CLI Reference");
+    let _ = writeln!(out);
+    let _ = writeln!(
+        out,
+        "Generated deterministically by `taut completions markdown` ({} subcommands).",
+        COMMAND_REGISTRY.len()
+    );
+    let _ = writeln!(out);
+    let _ = writeln!(out, "| Command | Summary | Flags |");
+    let _ = writeln!(out, "| --- | --- | --- |");
+    for spec in COMMAND_REGISTRY {
+        let flags = spec
+            .flags
+            .iter()
+            .map(|f| format!("`{f}`"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let _ = writeln!(out, "| `{}` | {} | {} |", spec.name, spec.summary, flags);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn registry_has_unique_sorted_coverage_and_all_targets_render_deterministically() {
+        let mut seen = BTreeSet::new();
+        for spec in COMMAND_REGISTRY {
+            assert!(
+                seen.insert(spec.name),
+                "duplicate command in registry: {}",
+                spec.name
+            );
+            assert!(!spec.summary.is_empty());
+        }
+        assert_eq!(COMMAND_REGISTRY.len(), 29);
+
+        let bash = render_completions(CompletionTarget::Bash);
+        assert!(bash.contains("_taut_completions()"));
+        assert!(bash.contains("release-check"));
+        assert!(bash.contains("completions"));
+        assert_eq!(bash, render_completions(CompletionTarget::Bash));
+
+        let zsh = render_completions(CompletionTarget::Zsh);
+        assert!(zsh.starts_with("#compdef taut\n"));
+        assert!(zsh.contains("gen-corpus:"));
+
+        let fish = render_completions(CompletionTarget::Fish);
+        assert!(fish.contains("__fish_use_subcommand"));
+        assert!(fish.contains("-a 'release-check'"));
+
+        let md = render_completions(CompletionTarget::Markdown);
+        assert!(md.starts_with("# `taut` CLI Reference\n"));
+        assert!(md.contains("| `completions` |"));
+
+        assert!(cmd_completions(&["powershell".to_owned()]).is_err());
+    }
+}
