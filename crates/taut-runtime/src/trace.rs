@@ -64,6 +64,13 @@ pub enum TraceEventKind {
         pruned_tokens: usize,
         net_tokens_saved: usize,
     },
+    ToolPolicyBlocked {
+        step_index: usize,
+        node_id: u32,
+        tool_id: u32,
+        tool_name: String,
+        reason: String,
+    },
     FallbackTransition {
         from_node_id: u32,
         to_node_id: u32,
@@ -186,6 +193,24 @@ impl ExecutionTrace {
                         pruned_bytes,
                         pruned_tokens,
                         net_tokens_saved
+                    );
+                }
+                TraceEventKind::ToolPolicyBlocked {
+                    step_index,
+                    node_id,
+                    tool_id,
+                    tool_name,
+                    reason,
+                } => {
+                    let _ = writeln!(
+                        out,
+                        r#"{{"seq":{},"event":"tool_policy_blocked","step_index":{},"node_id":{},"tool_id":{},"tool_name":"{}","reason":"{}"}}"#,
+                        event.seq,
+                        step_index,
+                        node_id,
+                        tool_id,
+                        escape_json(tool_name),
+                        escape_json(reason)
                     );
                 }
                 TraceEventKind::FallbackTransition {

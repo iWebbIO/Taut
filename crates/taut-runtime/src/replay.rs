@@ -125,6 +125,13 @@ pub fn parse_trace_ndjson(input: &str) -> Result<ExecutionTrace, ReplayParseErro
                 pruned_tokens: get_usize(&fields, "pruned_tokens", line_no)?,
                 net_tokens_saved: get_usize(&fields, "net_tokens_saved", line_no)?,
             },
+            "tool_policy_blocked" => TraceEventKind::ToolPolicyBlocked {
+                step_index: get_usize(&fields, "step_index", line_no)?,
+                node_id: get_u32(&fields, "node_id", line_no)?,
+                tool_id: get_u32(&fields, "tool_id", line_no)?,
+                tool_name: get_str(&fields, "tool_name", line_no)?,
+                reason: get_str(&fields, "reason", line_no)?,
+            },
             "fallback_transition" => TraceEventKind::FallbackTransition {
                 from_node_id: get_u32(&fields, "from_node_id", line_no)?,
                 to_node_id: get_u32(&fields, "to_node_id", line_no)?,
@@ -340,6 +347,31 @@ fn compare_event(
                     category: "tool_dispatch",
                     detail: format!(
                         "event #{idx} tool_dispatched diverged: expected (step={es}, node={en}, tool={et}, ok={eok}), got (step={a_s}, node={an}, tool={at}, ok={aok})"
+                    ),
+                });
+            }
+        }
+        (
+            TraceEventKind::ToolPolicyBlocked {
+                step_index: es,
+                node_id: en,
+                tool_id: et,
+                tool_name: etn,
+                ..
+            },
+            TraceEventKind::ToolPolicyBlocked {
+                step_index: a_s,
+                node_id: an,
+                tool_id: at,
+                tool_name: atn,
+                ..
+            },
+        ) => {
+            if es != a_s || en != an || et != at || etn != atn {
+                mismatches.push(ReplayMismatch {
+                    category: "tool_policy",
+                    detail: format!(
+                        "event #{idx} tool_policy_blocked diverged: expected (step={es}, node={en}, tool={et} '{etn}'), got (step={a_s}, node={an}, tool={at} '{atn}')"
                     ),
                 });
             }

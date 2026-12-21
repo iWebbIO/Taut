@@ -7,9 +7,10 @@ use std::time::Instant;
 use taut_format::TautBundle;
 use taut_router::{local_routing_llm_tokens, QuantizedRouter, RouteDecision, RouterConfig};
 use taut_runtime::{
-    estimate_tokens, idle_context_overhead, CoProcessor, CoProcessorResponse, EscapeHandler,
-    EscapeRequest, EscapeResolution, ExecutionStatus, HarnessConfig, NodeRequest, RuntimeError,
-    ScopedTool, StateMachineExecutor, ToolExecutionResult, ToolExecutor,
+    estimate_tokens, idle_context_overhead, parse_side_effect_class, CoProcessor,
+    CoProcessorResponse, EscapeHandler, EscapeRequest, EscapeResolution, ExecutionStatus,
+    HarnessConfig, NodeRequest, RuntimeError, ScopedTool, StateMachineExecutor,
+    ToolExecutionResult, ToolExecutor, ToolPolicy,
 };
 
 /// Executes `taut route <BUNDLE.taut> --query <TEXT> [OPTIONS]`.
@@ -182,6 +183,7 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
     let mut trace_out: Option<PathBuf> = None;
     let mut cfg = HarnessConfig::default();
     let mut ambiguity_margin: Option<f32> = None;
+    let mut tool_policy = ToolPolicy::new();
 
     let mut i = 0;
     while i < args.len() {
@@ -231,6 +233,24 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
                     .ok_or_else(|| "missing value for --ambiguity-margin".to_string())?;
                 ambiguity_margin = Some(parse_unit_float("--ambiguity-margin", val)?);
             }
+            "--deny-side-effect" => {
+                i += 1;
+                let val = args
+                    .get(i)
+                    .ok_or_else(|| "missing value for --deny-side-effect".to_string())?;
+                let class = parse_side_effect_class(val)?;
+                tool_policy.deny_side_effect(class);
+            }
+            "--allow-tool" => {
+                i += 1;
+                let val = args
+                    .get(i)
+                    .ok_or_else(|| "missing value for --allow-tool".to_string())?;
+                if val.trim().is_empty() {
+                    return Err("--allow-tool must not be empty".to_string());
+                }
+                tool_policy.allow_tool(val.clone());
+            }
             flag if flag.starts_with('-') => {
                 return Err(format!("unknown option '{flag}' for 'taut run'"));
             }
@@ -258,20 +278,29 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
         None => RouterConfig::default(),
     };
     let executor = StateMachineExecutor::with_router_config(&bundle, cfg, router_cfg)
-        .map_err(|err| format!("failed to initialize runtime executor: {err}"))?;
+        .map_err(|err| format!("failed to initialize runtime executor: {err}"))?
+        .with_tool_policy(tool_policy);
 
     let mut coprocessor = OfflineSimCoProcessor;
     let mut tool_executor = OfflineSimToolExecutor::from_bundle(&bundle);
     let mut escape_handler = OfflineSimEscapeHandler;
 
-    let report = executor
-        .run_turn_with_escape(
-            &query_text,
-            &mut coprocessor,
-            &mut tool_executor,
-            &mut escape_handler,
-        )
-        .map_err(|err| format!("harness execution failed: {err}"))?;
+    let report = match executor.run_turn_with_escape(
+        &query_text,
+        &mut coprocessor,
+        &mut tool_executor,
+        &mut escape_handler,
+    ) {
+        Ok(report) => report,
+        Err(err) => {
+            if let RuntimeError::ToolPolicyViolation { ref trace, .. } = err {
+                if let Some(ref dest) = trace_out {
+                    write_trace_file(dest, trace)?;
+                }
+            }
+            return Err(format!("harness execution failed: {err}"));
+        }
+    };
 
     let legacy = LegacyComparison::compute(&bundle, &report);
 
@@ -363,18 +392,7 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
     );
 
     if let Some(dest) = trace_out {
-        if let Some(parent) = dest.parent() {
-            if !parent.as_os_str().is_empty() {
-                fs::create_dir_all(parent).map_err(|err| {
-                    format!(
-                        "failed to create trace directory '{}': {err}",
-                        parent.display()
-                    )
-                })?;
-            }
-        }
-        fs::write(&dest, report.trace.to_json_lines().as_bytes())
-            .map_err(|err| format!("failed to write trace to '{}': {err}", dest.display()))?;
+        write_trace_file(&dest, &report.trace)?;
     }
 
     if show_trace {
@@ -383,6 +401,24 @@ pub fn cmd_run(args: &[String]) -> Result<String, String> {
     }
 
     Ok(out.trim_end().to_string())
+}
+
+fn write_trace_file(
+    dest: &std::path::Path,
+    trace: &taut_runtime::ExecutionTrace,
+) -> Result<(), String> {
+    if let Some(parent) = dest.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|err| {
+                format!(
+                    "failed to create trace directory '{}': {err}",
+                    parent.display()
+                )
+            })?;
+        }
+    }
+    fs::write(dest, trace.to_json_lines().as_bytes())
+        .map_err(|err| format!("failed to write trace to '{}': {err}", dest.display()))
 }
 
 struct LegacyComparison {
@@ -567,5 +603,7 @@ OPTIONS:
     --max-retries <N>                Maximum bounded retries per node (default: 2)
     --max-steps <N>                  Maximum executed graph steps per turn (default: 32)
     --ambiguity-margin <FLOAT>       Minimum top-1/top-2 routing margin in 0.0..=1.0 (default: 0.05)
+    --deny-side-effect <CLASS>       Block tools with side-effect class at runtime (repeatable)
+    --allow-tool <NAME>              Restrict runtime execution to explicit tool name allowlist (repeatable)
     --no-prune                       Disable immediate raw tool-output pruning (for benchmarking)"
 }

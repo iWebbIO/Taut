@@ -7,6 +7,7 @@ pub mod context;
 pub mod coprocessor;
 pub mod escape;
 pub mod executor;
+pub mod policy;
 pub mod registers;
 pub mod replay;
 pub mod trace;
@@ -27,6 +28,7 @@ pub use executor::{
     EscapeTrigger, ExecutionReport, ExecutionStatus, RuntimeError, StateMachineExecutor,
     StepRecord, DEFAULT_MAX_EXECUTION_STEPS,
 };
+pub use policy::{parse_side_effect_class, side_effect_name, ToolPolicy};
 pub use registers::{RegisterStore, RegisterValue};
 pub use replay::{
     parse_trace_ndjson, verify_trace_replay, ReplayConfig, ReplayMismatch, ReplayParseError,

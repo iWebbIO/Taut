@@ -9,7 +9,7 @@ use taut_router::{EscapeReason, QuantizedRouter, RouteDecision, RouterConfig, Ro
 use crate::{
     CoProcessor, ContextPruner, EscapeController, EscapeDirective, EscapeHandler, EscapeRequest,
     ExecutionTrace, HarnessConfig, JitContextAssembler, NodeRequest, PruningStats, RegisterStore,
-    ToolExecutor, TraceEventKind,
+    ToolExecutor, ToolPolicy, TraceEventKind,
 };
 
 /// Default upper bound on executed state-machine steps per turn to prevent runaway loops.
@@ -21,12 +21,36 @@ pub enum RuntimeError {
     Format(FormatError),
     Router(RouterError),
     UnknownNode(u32),
-    MissingShard { node_id: u32, shard_id: u32 },
-    MissingTool { node_id: u32, tool_id: u32 },
-    UnauthorizedToolCall { node_id: u32, tool_id: u32 },
-    UndeclaredRegisterWrite { node_id: u32, register: String },
-    InvalidConfidence { node_id: u32, value: f32 },
-    MaxStepsExceeded { max_steps: usize },
+    MissingShard {
+        node_id: u32,
+        shard_id: u32,
+    },
+    MissingTool {
+        node_id: u32,
+        tool_id: u32,
+    },
+    UnauthorizedToolCall {
+        node_id: u32,
+        tool_id: u32,
+    },
+    ToolPolicyViolation {
+        node_id: u32,
+        tool_id: u32,
+        tool_name: String,
+        reason: String,
+        trace: Box<ExecutionTrace>,
+    },
+    UndeclaredRegisterWrite {
+        node_id: u32,
+        register: String,
+    },
+    InvalidConfidence {
+        node_id: u32,
+        value: f32,
+    },
+    MaxStepsExceeded {
+        max_steps: usize,
+    },
     CoProcessorFailure(String),
     ToolFailure(String),
 }
@@ -59,6 +83,18 @@ impl fmt::Display for RuntimeError {
                 write!(
                     f,
                     "node {node_id} attempted unauthorized tool call {tool_id} outside scoped tool_ids"
+                )
+            }
+            Self::ToolPolicyViolation {
+                node_id,
+                tool_id,
+                tool_name,
+                reason,
+                ..
+            } => {
+                write!(
+                    f,
+                    "node {node_id} tool #{tool_id} ('{tool_name}') blocked by runtime policy: {reason}"
                 )
             }
             Self::UndeclaredRegisterWrite { node_id, register } => {
@@ -204,6 +240,7 @@ pub struct StateMachineExecutor<'a> {
     bundle: &'a TautBundle,
     router: QuantizedRouter<'a>,
     config: HarnessConfig,
+    tool_policy: ToolPolicy,
 }
 
 impl<'a> StateMachineExecutor<'a> {
@@ -224,7 +261,19 @@ impl<'a> StateMachineExecutor<'a> {
             bundle,
             router,
             config,
+            tool_policy: ToolPolicy::default(),
         })
+    }
+
+    /// Attaches a runtime [`ToolPolicy`] enforcing side-effect denials and tool allowlists.
+    pub fn with_tool_policy(mut self, tool_policy: ToolPolicy) -> Self {
+        self.tool_policy = tool_policy;
+        self
+    }
+
+    /// Returns the active runtime [`ToolPolicy`].
+    pub fn tool_policy(&self) -> &ToolPolicy {
+        &self.tool_policy
     }
 
     /// Returns the active harness configuration.
@@ -507,6 +556,29 @@ impl<'a> StateMachineExecutor<'a> {
                         node_id: node.node_id,
                         tool_id: call.tool_id,
                     })?;
+
+                if let Err(reason) = self.tool_policy.check(scoped) {
+                    trace.push(TraceEventKind::ToolPolicyBlocked {
+                        step_index,
+                        node_id: node.node_id,
+                        tool_id: scoped.tool_id,
+                        tool_name: scoped.name.clone(),
+                        reason: reason.clone(),
+                    });
+                    trace.push(TraceEventKind::TurnFinished {
+                        final_node_id: Some(node.node_id),
+                        completed: false,
+                        escalated: false,
+                    });
+                    trace.budget.apply_pruning(pruner.stats());
+                    return Err(RuntimeError::ToolPolicyViolation {
+                        node_id: node.node_id,
+                        tool_id: scoped.tool_id,
+                        tool_name: scoped.name.clone(),
+                        reason,
+                        trace: Box::new(trace),
+                    });
+                }
 
                 match tool_executor.execute(scoped, &call.arguments) {
                     Ok(tool_result) => {
