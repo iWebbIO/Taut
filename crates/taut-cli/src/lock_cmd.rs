@@ -726,6 +726,16 @@ fn escape_json(s: &str) -> String {
 
 /// Zero-dependency FIPS 180-4 SHA-256 hex digest.
 pub fn sha256_hex(data: &[u8]) -> String {
+    let bytes = sha256_bytes(data);
+    let mut hex = String::with_capacity(64);
+    for byte in bytes {
+        let _ = write!(hex, "{byte:02x}");
+    }
+    hex
+}
+
+/// Zero-dependency FIPS 180-4 SHA-256 raw 32-byte digest.
+pub fn sha256_bytes(data: &[u8]) -> [u8; 32] {
     const K: [u32; 64] = [
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
         0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
@@ -802,11 +812,11 @@ pub fn sha256_hex(data: &[u8]) -> String {
         h[7] = h[7].wrapping_add(hh);
     }
 
-    let mut hex = String::with_capacity(64);
-    for word in h {
-        let _ = write!(hex, "{word:08x}");
+    let mut out = [0u8; 32];
+    for (idx, word) in h.iter().enumerate() {
+        out[idx * 4..idx * 4 + 4].copy_from_slice(&word.to_be_bytes());
     }
-    hex
+    out
 }
 
 #[cfg(test)]

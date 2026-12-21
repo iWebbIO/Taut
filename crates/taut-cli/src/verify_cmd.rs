@@ -3,6 +3,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
 
+use crate::sign_cmd::{default_sig_path, load_hmac_key, BundleSignature};
 use taut_format::{
     crc32, SideEffectClass, TautBundle, IDLE_CONTEXT_TOKENS, MAX_SHARD_TOKENS, MAX_TOOLS_PER_NODE,
 };
@@ -18,6 +19,9 @@ OPTIONS:
     --deny-side-effect <CLASS>     Disallow tools with side-effect class (repeatable:
                                    read_only, idempotent_write, state_mutating, external_irreversible)
     --require-reproducible         Fail if compiled_at_epoch_secs is non-zero
+    --sig <FILE>                   Path to detached .taut.sig file (default: <BUNDLE.taut>.sig)
+    --hmac-key-file <FILE>         Verify detached HMAC-SHA256 signature using key file
+    --hmac-key-env <VAR>           Verify detached HMAC-SHA256 signature using env var
     --json                         Emit machine-readable JSON audit report for CI pipelines
     -h, --help                     Print help information";
 
@@ -56,6 +60,7 @@ pub struct VerifyReport {
     pub bundle_bytes: usize,
     pub file_crc32: u32,
     pub crc32_verified: bool,
+    pub signature_verified: Option<bool>,
     pub idle_context_tokens: usize,
     pub shard_count: usize,
     pub max_shard_tokens_observed: u16,
@@ -73,6 +78,9 @@ pub fn cmd_verify(args: &[String]) -> Result<String, String> {
 
     let mut bundle_path: Option<PathBuf> = None;
     let mut policy = VerifyPolicy::default();
+    let mut sig_path: Option<PathBuf> = None;
+    let mut hmac_key_file: Option<PathBuf> = None;
+    let mut hmac_key_env: Option<String> = None;
     let mut json_mode = false;
 
     let mut idx = 0;
@@ -117,6 +125,27 @@ pub fn cmd_verify(args: &[String]) -> Result<String, String> {
             "--require-reproducible" => {
                 policy.require_reproducible = true;
             }
+            "--sig" => {
+                idx += 1;
+                let val = args
+                    .get(idx)
+                    .ok_or_else(|| "missing value for --sig".to_string())?;
+                sig_path = Some(PathBuf::from(val));
+            }
+            "--hmac-key-file" => {
+                idx += 1;
+                let val = args
+                    .get(idx)
+                    .ok_or_else(|| "missing value for --hmac-key-file".to_string())?;
+                hmac_key_file = Some(PathBuf::from(val));
+            }
+            "--hmac-key-env" => {
+                idx += 1;
+                let val = args
+                    .get(idx)
+                    .ok_or_else(|| "missing value for --hmac-key-env".to_string())?;
+                hmac_key_env = Some(val.clone());
+            }
             "--json" => {
                 json_mode = true;
             }
@@ -147,7 +176,28 @@ pub fn cmd_verify(args: &[String]) -> Result<String, String> {
         )
     })?;
 
-    let report = evaluate_policy(&bundle, &raw, &policy);
+    let mut report = evaluate_policy(&bundle, &raw, &policy);
+    if sig_path.is_some() || hmac_key_file.is_some() || hmac_key_env.is_some() {
+        let key_bytes = load_hmac_key(hmac_key_file.as_deref(), hmac_key_env.as_deref())?;
+        let spath = sig_path.unwrap_or_else(|| default_sig_path(&path));
+        match fs::read_to_string(&spath)
+            .map_err(|err| format!("failed to read signature '{}': {err}", spath.display()))
+            .and_then(|txt| BundleSignature::parse_toml(&txt))
+            .and_then(|sig| sig.verify(&bundle, &raw, &key_bytes))
+        {
+            Ok(()) => {
+                report.signature_verified = Some(true);
+            }
+            Err(detail) => {
+                report.signature_verified = Some(false);
+                report.passed = false;
+                report.violations.push(PolicyViolation {
+                    rule: "hmac_signature",
+                    detail,
+                });
+            }
+        }
+    }
     let rendered = if json_mode {
         render_json(&report)
     } else {
@@ -244,6 +294,7 @@ pub fn evaluate_policy(
         bundle_bytes: raw_bytes.len(),
         file_crc32: crc32(raw_bytes),
         crc32_verified: true,
+        signature_verified: None,
         idle_context_tokens: IDLE_CONTEXT_TOKENS,
         shard_count: bundle.shards().shards().len(),
         max_shard_tokens_observed,
@@ -286,8 +337,9 @@ fn render_human(r: &VerifyReport) -> String {
     );
     let _ = writeln!(
         out,
-        "Integrity: crc32_verified={} | idle_context_tokens={} | shards={} (max {} tok) | tools={} (max {}/node) | nodes={} | vectors={}",
+        "Integrity: crc32_verified={} | signature_verified={} | idle_context_tokens={} | shards={} (max {} tok) | tools={} (max {}/node) | nodes={} | vectors={}",
         r.crc32_verified,
+        r.signature_verified.map(|v| v.to_string()).unwrap_or_else(|| "unchecked".to_string()),
         r.idle_context_tokens,
         r.shard_count,
         r.max_shard_tokens_observed,
@@ -324,13 +376,16 @@ fn render_json(r: &VerifyReport) -> String {
         .join(",");
 
     format!(
-        r#"{{"passed":{},"bundle_name":"{}","bundle_version":"{}","bundle_bytes":{},"file_crc32":"0x{:08x}","crc32_verified":{},"idle_context_tokens":{},"shard_count":{},"max_shard_tokens_observed":{},"tool_count":{},"max_tools_per_node_observed":{},"node_count":{},"vector_count":{},"violations":[{}]}}"#,
+        r#"{{"passed":{},"bundle_name":"{}","bundle_version":"{}","bundle_bytes":{},"file_crc32":"0x{:08x}","crc32_verified":{},"signature_verified":{},"idle_context_tokens":{},"shard_count":{},"max_shard_tokens_observed":{},"tool_count":{},"max_tools_per_node_observed":{},"node_count":{},"vector_count":{},"violations":[{}]}}"#,
         r.passed,
         escape_json(&r.bundle_name),
         escape_json(&r.bundle_version),
         r.bundle_bytes,
         r.file_crc32,
         r.crc32_verified,
+        r.signature_verified
+            .map(|v| v.to_string())
+            .unwrap_or_else(|| "null".to_string()),
         r.idle_context_tokens,
         r.shard_count,
         r.max_shard_tokens_observed,

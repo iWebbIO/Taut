@@ -14,6 +14,7 @@ mod migrate_cmd;
 mod optimize_cmd;
 mod replay_cmd;
 mod runtime_cmd;
+mod sign_cmd;
 mod sim_cmd;
 mod verify_cmd;
 
@@ -50,6 +51,7 @@ COMMANDS:
     migrate        Analyze legacy SKILL.md / JSON tool dumps and scaffold a budget-compliant .taut.toml
     extract        Extract a single skill or entry-node subset, or split a multi-skill .taut bundle
     sim            Simulate a scripted multi-turn JSONL session with register-isolation and token metrics
+    sign           Generate a detached HMAC-SHA256 provenance signature (.taut.sig) for a .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -100,6 +102,7 @@ where
         "migrate" => migrate_cmd::cmd_migrate(rest),
         "extract" => extract_cmd::cmd_extract(rest),
         "sim" => sim_cmd::cmd_sim(rest),
+        "sign" => sign_cmd::cmd_sign(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -145,6 +148,7 @@ mod tests {
         assert!(out.contains("migrate"));
         assert!(out.contains("extract"));
         assert!(out.contains("sim"));
+        assert!(out.contains("sign"));
     }
 
     #[test]
