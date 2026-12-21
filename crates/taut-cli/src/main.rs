@@ -20,6 +20,7 @@ mod migrate_cmd;
 mod optimize_cmd;
 mod patch_cmd;
 mod profile_cmd;
+mod release_check_cmd;
 mod replay_cmd;
 mod runtime_cmd;
 mod sign_cmd;
@@ -68,6 +69,7 @@ COMMANDS:
     fmt            Canonically format or check .taut.toml skill manifests deterministically
     patch          Deterministically patch .taut bundle metadata, routing thresholds, and escape policies
     gen-corpus     Synthesize a deterministic offline TSV/JSONL routing evaluation corpus from a .taut bundle
+    release-check  Run unified v1.0 pre-release gate (doctor, lock, compat, HMAC sig, routing corpus)
 
 OPTIONS:
     -h, --help       Print help information
@@ -127,6 +129,7 @@ where
         "fmt" => fmt_cmd::cmd_fmt(rest),
         "patch" => patch_cmd::cmd_patch(rest),
         "gen-corpus" => gen_corpus_cmd::cmd_gen_corpus(rest),
+        "release-check" => release_check_cmd::cmd_release_check(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -181,6 +184,7 @@ mod tests {
         assert!(out.contains("fmt"));
         assert!(out.contains("patch"));
         assert!(out.contains("gen-corpus"));
+        assert!(out.contains("release-check"));
     }
 
     #[test]
@@ -230,5 +234,7 @@ mod tests {
         assert!(patch_help.contains("--min-confidence"));
         let corpus_help = dispatch(["taut", "gen-corpus", "--help"]).expect("gen-corpus help");
         assert!(corpus_help.contains("--variants"));
+        let rel_help = dispatch(["taut", "release-check", "--help"]).expect("release-check help");
+        assert!(rel_help.contains("--baseline"));
     }
 }
