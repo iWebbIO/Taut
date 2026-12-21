@@ -24,6 +24,7 @@ mod profile_cmd;
 mod release_check_cmd;
 mod replay_cmd;
 mod runtime_cmd;
+mod sbom_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod verify_cmd;
@@ -72,6 +73,7 @@ COMMANDS:
     gen-corpus     Synthesize a deterministic offline TSV/JSONL routing evaluation corpus from a .taut bundle
     release-check  Run unified v1.0 pre-release gate (doctor, lock, compat, HMAC sig, routing corpus)
     completions    Generate deterministic bash/zsh/fish shell completions or Markdown CLI reference
+    sbom           Export deterministic SPDX/CycloneDX/JSON SBOM and capability inventory for a .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -133,6 +135,7 @@ where
         "gen-corpus" => gen_corpus_cmd::cmd_gen_corpus(rest),
         "release-check" => release_check_cmd::cmd_release_check(rest),
         "completions" => completions_cmd::cmd_completions(rest),
+        "sbom" => sbom_cmd::cmd_sbom(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -189,6 +192,7 @@ mod tests {
         assert!(out.contains("gen-corpus"));
         assert!(out.contains("release-check"));
         assert!(out.contains("completions"));
+        assert!(out.contains("sbom"));
     }
 
     #[test]
@@ -242,5 +246,7 @@ mod tests {
         assert!(rel_help.contains("--baseline"));
         let comp_help = dispatch(["taut", "completions", "--help"]).expect("completions help");
         assert!(comp_help.contains("markdown"));
+        let sbom_help = dispatch(["taut", "sbom", "--help"]).expect("sbom help");
+        assert!(sbom_help.contains("cyclonedx"));
     }
 }

@@ -209,6 +209,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Generate deterministic bash/zsh/fish shell completions or Markdown CLI reference",
         flags: &["-o", "--out"],
     },
+    CommandSpec {
+        name: "sbom",
+        summary: "Export deterministic SPDX/CycloneDX/JSON SBOM and capability inventory for a .taut bundle",
+        flags: &["--format", "-o", "--out"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -434,7 +439,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 29);
+        assert_eq!(COMMAND_REGISTRY.len(), 30);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
