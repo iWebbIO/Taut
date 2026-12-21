@@ -102,3 +102,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M13.1 — Canonical Manifest Formatter (`taut fmt`)**: Add a zero-dependency `.taut.toml` canonicalizer and formatter (`taut fmt <MANIFEST.taut.toml>... [--check] [--write]`) that deterministically normalizes section ordering, key sorting, indentation, and whitespace for diff-clean manifests and CI formatting checks.
 - [x] **M13.2 — Deterministic Bundle Metadata & Threshold Patcher (`taut patch`)**: Add a binary-safe CLI command (`taut patch <BUNDLE.taut> -o <OUT.taut>`) that updates bundle metadata (`--name`, `--version`), tunes per-skill or global routing `min_confidence` and `priority` thresholds, or adjusts escape-hatch caps while re-validating invariants and recomputing section/file CRC32 checksums.
 - [x] **M13.3 — Offline Evaluation Corpus Generator (`taut gen-corpus`)**: Add a zero-token CLI command (`taut gen-corpus <BUNDLE.taut> [--out <FILE>] [--format tsv|jsonl]`) that synthesizes a deterministic labeled routing evaluation corpus (positive trigger variants, perturbed queries, and out-of-domain escape probes) from a compiled `.taut` bundle to bootstrap `taut audit-routing` CI suites.
+
+---
+
+## Phase 14: v1.0 Production Readiness, Stability & Release Engineering
+
+- [ ] **M14.1 — Format v1.0 Conformance & Wire-Stability Matrix (`taut-format`)**: Add a committed golden v1.0 binary conformance fixture and deterministic wire-layout test suite locking header magic/version bytes, section directory offsets, CRC32 stability, and decode compatibility invariants in CI.
+- [ ] **M14.2 — Unified Pre-Release Readiness Gate (`taut release-check`)**: Add a single-command v1.0 release gate (`taut release-check <BUNDLE.taut> [--lock <FILE>] [--sig <FILE>] [--hmac-key-file <FILE>] [--corpus <FILE>] [--json]`) chaining health checks, lockfile verification, detached HMAC provenance, and routing accuracy thresholds into one deterministic pass/fail verdict.
+- [ ] **M14.3 — Deterministic Shell Completions & CLI Reference Generator (`taut completions`)**: Add a zero-dependency CLI command (`taut completions <bash|zsh|fish|markdown>`) emitting deterministic shell completion scripts and a synchronized Markdown CLI reference directly from the `taut` command registry.

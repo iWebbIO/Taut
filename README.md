@@ -17,9 +17,9 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | --- | --- |
 | `crates/taut-format` | Binary `.taut` v1 container, header/section directory, IEEE CRC32 integrity checks, codecs for metadata, shards, tools, quantized vectors, and state graphs, plus deterministic corruption/truncation fuzz tests |
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
-| `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
+| `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `extract`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `fmt`, `check`, `compile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
 
 ## Quickstart
 
@@ -31,9 +31,15 @@ cargo run -p taut-cli -- init incident_watch --template workflow -o /tmp/inciden
 cargo run -p taut-cli -- migrate legacy_SKILL.md --tools legacy_tools.json -o /tmp/migrated.taut.toml
 ```
 
-Lint and validate `.taut.toml` skill manifests (including multi-skill trigger collision checks) before compiling:
+Canonically format and statically lint `.taut.toml` skill manifests (including multi-skill trigger collision checks) before compiling:
 
 ```bash
+cargo run -p taut-cli -- fmt \
+  examples/multi-skill/incident_triage.taut.toml \
+  examples/multi-skill/billing_refund.taut.toml \
+  examples/multi-skill/git_release.taut.toml \
+  --check --json
+
 cargo run -p taut-cli -- check \
   examples/multi-skill/incident_triage.taut.toml \
   examples/multi-skill/billing_refund.taut.toml \
@@ -41,7 +47,7 @@ cargo run -p taut-cli -- check \
   --strict
 ```
 
-Compile the 3-skill reference example (`examples/multi-skill/`) into a single `.taut` bundle, prune dead code, extract or split individual skills, and pin reproducible SHA-256/CRC32 digests in `taut.lock`:
+Compile the 3-skill reference example (`examples/multi-skill/`) into a single `.taut` bundle, prune dead code, patch metadata or routing thresholds, extract or split individual skills, and pin reproducible SHA-256/CRC32 digests in `taut.lock`:
 
 ```bash
 cargo run -p taut-cli -- compile \
@@ -50,9 +56,16 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.8.0
+  --version 0.9.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
+
+cargo run -p taut-cli -- patch /tmp/multi-skill.taut \
+  -o /tmp/multi-skill.patched.taut \
+  --version 0.9.1 \
+  --min-confidence 0.55 \
+  --max-retries 2 \
+  --json
 
 cargo run -p taut-cli -- extract /tmp/multi-skill.taut \
   --skill billing_refund \
@@ -118,7 +131,7 @@ cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut
 cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut --json
 ```
 
-Run zero-token local routing diagnostics, explain feature-bucket attributions and ambiguity margins, and audit routing accuracy/confusion pairs against a labeled TSV or JSONL corpus:
+Run zero-token local routing diagnostics, explain feature-bucket attributions and ambiguity margins, synthesize an offline TSV/JSONL evaluation corpus, and audit routing accuracy/confusion pairs:
 
 ```bash
 cargo run -p taut-cli -- route /tmp/multi-skill.taut \
@@ -128,10 +141,17 @@ cargo run -p taut-cli -- explain-route /tmp/multi-skill.taut \
   --query "investigate production database outage and check cluster error logs" \
   --json
 
+cargo run -p taut-cli -- gen-corpus /tmp/multi-skill.taut \
+  --manifest examples/multi-skill/incident_triage.taut.toml \
+  --manifest examples/multi-skill/billing_refund.taut.toml \
+  --manifest examples/multi-skill/git_release.taut.toml \
+  -o /tmp/routing_eval.tsv \
+  --json
+
 cargo run -p taut-cli -- audit-routing /tmp/multi-skill.taut \
-  --corpus routing_eval.tsv \
+  --corpus /tmp/routing_eval.tsv \
   --min-accuracy 0.95 \
-  --max-escape-rate 0.10 \
+  --max-escape-rate 0.35 \
   --json
 ```
 
@@ -185,6 +205,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.8 milestones and upcoming v0.9 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.9 milestones and upcoming v1.0 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough
