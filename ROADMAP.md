@@ -86,3 +86,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M11.1 — Bundle Provenance Signing & Verification (`taut sign` / `taut verify --hmac-key`)**: Add zero-dependency HMAC-SHA256 detached signature generation and verification (`.taut.sig`) over `.taut` bundle bytes and provenance metadata so CI/CD pipelines can attest and verify trusted skill bundles offline.
 - [x] **M11.2 — Bundle Upgrade & Contract Compatibility Checker (`taut compat`)**: Add a CLI command comparing an old and new `.taut` bundle for breaking contract changes (removed skills, removed or renamed tools, escalated tool side-effect classes, or dropped root routing targets) with `--strict` and `--json` CI gates.
 - [x] **M11.3 — Deterministic Local Bundle Catalog & Manifest Index (`taut catalog`)**: Add a CLI command that scans a directory of `.taut` bundles, verifies CRC32 integrity, computes SHA-256 digests and aggregate zero-idle metrics, and emits a deterministic JSON or Markdown catalog for multi-bundle deployments.
+
+---
+
+## Phase 12: v0.8 Explainability, Footprint Profiling & Unified CI Diagnostics
+
+- [ ] **M12.1 — Routing Explainability & Feature Attribution (`taut explain-route`)**: Add a zero-token diagnostic command (`taut explain-route <BUNDLE.taut> --query <TEXT>`) that breaks down top-k quantized vector scores, active query feature hash buckets, ambiguity margins, and confidence-threshold deltas to help authors tune triggers cleanly.
+- [ ] **M12.2 — Bundle Footprint & Section Size Profiler (`taut profile`)**: Add a CLI command (`taut profile <BUNDLE.taut>`) that breaks down exact byte ownership across header, directory, metadata, shards, tool schemas, quantized vectors, and state graph, highlighting the heaviest entities and optimization headroom in text or `--json`.
+- [ ] **M12.3 — Unified CI Health & Policy Suite (`taut doctor`)**: Add a single-command bundle health check (`taut doctor <BUNDLE.taut>`) that runs CRC32 integrity verification, shard/tool budget checks, pairwise trigger collision audit, optional detached HMAC signature check, and zero-idle invariant assertions in one unified human or `--json` report.

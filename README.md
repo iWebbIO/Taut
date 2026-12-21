@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `extract`, `lock`, `inspect`, `verify`, `dump`, `diff`, `route`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `extract`, `lock`, `sign`, `verify`, `compat`, `catalog`, `inspect`, `dump`, `diff`, `route`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
 
 ## Quickstart
 
@@ -50,7 +50,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.6.0
+  --version 0.7.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
@@ -70,14 +70,24 @@ cargo run -p taut-cli -- lock \
 cargo run -p taut-cli -- lock --check /tmp/taut.lock --json
 ```
 
-Verify `.taut` bundle CRC32 integrity and enforce CI size, token-budget, and side-effect policies:
+Sign a bundle with detached HMAC-SHA256 provenance (`.taut.sig`), verify CRC32 integrity, signature authenticity, and CI budget/side-effect policies, check upgrade contract compatibility, and build a local bundle catalog:
 
 ```bash
+cargo run -p taut-cli -- sign /tmp/multi-skill.taut \
+  --key-file /tmp/signing.key \
+  --key-id prod-2026 \
+  --signer release-ci
+
 cargo run -p taut-cli -- verify /tmp/multi-skill.taut \
+  --hmac-key-file /tmp/signing.key \
   --require-reproducible \
   --max-shard-tokens 80 \
   --max-tools-per-node 3 \
   --json
+
+cargo run -p taut-cli -- compat /tmp/v1.taut /tmp/v2.taut --strict --json
+
+cargo run -p taut-cli -- catalog /tmp/split-skills --format markdown
 ```
 
 Inspect CRC32 integrity, shard token budgets, tool scopes, and pairwise trigger collisions:
@@ -164,6 +174,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.6 milestones and upcoming v0.7 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.7 milestones and upcoming v0.8 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough
