@@ -76,5 +76,5 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 ## Phase 10: v0.6 Runtime Policy, Extraction & Multi-Turn Simulation
 
 - [x] **M10.1 — Runtime Tool-Policy & Side-Effect Guard (`taut-runtime` / `taut run`)**: Add a runtime `ToolPolicy` guard allowing callers and `taut run --deny-side-effect <CLASS> [--allow-tool <NAME>]` to block disallowed tool classes or enforce explicit tool allowlists at execution time with structured trace events.
-- [ ] **M10.2 — Bundle Skill Extractor & Splitter (`taut extract`)**: Add a compiler pass and CLI command to extract a single skill or explicit subset of entry nodes from a multi-skill `.taut` bundle into a standalone, CRC32-verified `.taut` bundle with automatic dead-code pruning.
+- [x] **M10.2 — Bundle Skill Extractor & Splitter (`taut extract`)**: Add a compiler pass and CLI command to extract a single skill or explicit subset of entry nodes from a multi-skill `.taut` bundle into a standalone, CRC32-verified `.taut` bundle with automatic dead-code pruning.
 - [ ] **M10.3 — Deterministic Multi-Turn Harness Simulator (`taut sim`)**: Add a zero-dependency multi-turn conversation simulator (`taut sim <BUNDLE.taut> --script <TURNS.jsonl>`) that executes scripted multi-turn sessions, verifies register isolation across turns, and reports aggregate token-savings and escape-hatch statistics.

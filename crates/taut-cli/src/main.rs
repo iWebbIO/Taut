@@ -7,6 +7,7 @@ mod check_cmd;
 mod commands;
 mod diff_cmd;
 mod dump_cmd;
+mod extract_cmd;
 mod init_cmd;
 mod lock_cmd;
 mod migrate_cmd;
@@ -46,6 +47,7 @@ COMMANDS:
     lock           Generate or verify a deterministic taut.lock digest pinning manifests and .taut bundle
     optimize       Prune unreachable nodes, unused shards/tools, and duplicate vectors from a .taut bundle
     migrate        Analyze legacy SKILL.md / JSON tool dumps and scaffold a budget-compliant .taut.toml
+    extract        Extract a single skill or entry-node subset, or split a multi-skill .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -94,6 +96,7 @@ where
         "lock" => lock_cmd::cmd_lock(rest),
         "optimize" => optimize_cmd::cmd_optimize(rest),
         "migrate" => migrate_cmd::cmd_migrate(rest),
+        "extract" => extract_cmd::cmd_extract(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -137,6 +140,7 @@ mod tests {
         assert!(out.contains("lock"));
         assert!(out.contains("optimize"));
         assert!(out.contains("migrate"));
+        assert!(out.contains("extract"));
     }
 
     #[test]
