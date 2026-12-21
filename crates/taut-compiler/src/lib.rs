@@ -4,6 +4,7 @@
 //! Skill manifest parser, static validator, graph/vector merger, optimizer, and `.taut` emitter.
 
 pub mod extractor;
+pub mod formatter;
 pub mod manifest;
 pub mod merger;
 pub mod optimizer;
@@ -14,6 +15,7 @@ pub use extractor::{
     extract_bundle, split_bundle_by_skills, ExtractArtifact, ExtractError, ExtractSpec,
     ExtractStats,
 };
+pub use formatter::{format_manifest, format_manifest_source, FormatOptions};
 pub use manifest::{
     estimate_token_count, parse_manifest, ConditionSpec, EscapeActionSpec, EscapePolicySpec,
     NodeSpec, ParseError, ShardSpec, SkillManifest, SkillMeta, TargetSpec, ToolSpec,

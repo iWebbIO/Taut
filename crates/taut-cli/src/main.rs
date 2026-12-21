@@ -12,6 +12,7 @@ mod doctor_cmd;
 mod dump_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
+mod fmt_cmd;
 mod init_cmd;
 mod lock_cmd;
 mod migrate_cmd;
@@ -62,6 +63,7 @@ COMMANDS:
     explain-route  Explain zero-token quantized routing scores, bucket attributions, and margin deltas
     profile        Profile exact byte ownership across sections, heaviest entities, and optimization headroom
     doctor         Run unified CI health check (CRC32, budgets, collisions, headroom, HMAC signature)
+    fmt            Canonically format or check .taut.toml skill manifests deterministically
 
 OPTIONS:
     -h, --help       Print help information
@@ -118,6 +120,7 @@ where
         "explain-route" => explain_route_cmd::cmd_explain_route(rest),
         "profile" => profile_cmd::cmd_profile(rest),
         "doctor" => doctor_cmd::cmd_doctor(rest),
+        "fmt" => fmt_cmd::cmd_fmt(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -169,6 +172,7 @@ mod tests {
         assert!(out.contains("explain-route"));
         assert!(out.contains("profile"));
         assert!(out.contains("doctor"));
+        assert!(out.contains("fmt"));
     }
 
     #[test]
@@ -212,5 +216,7 @@ mod tests {
         assert!(opt_help.contains("--dry-run"));
         let mig_help = dispatch(["taut", "migrate", "--help"]).expect("migrate help");
         assert!(mig_help.contains("--tools"));
+        let fmt_help = dispatch(["taut", "fmt", "--help"]).expect("fmt help");
+        assert!(fmt_help.contains("--check"));
     }
 }
