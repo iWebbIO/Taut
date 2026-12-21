@@ -78,3 +78,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M10.1 — Runtime Tool-Policy & Side-Effect Guard (`taut-runtime` / `taut run`)**: Add a runtime `ToolPolicy` guard allowing callers and `taut run --deny-side-effect <CLASS> [--allow-tool <NAME>]` to block disallowed tool classes or enforce explicit tool allowlists at execution time with structured trace events.
 - [x] **M10.2 — Bundle Skill Extractor & Splitter (`taut extract`)**: Add a compiler pass and CLI command to extract a single skill or explicit subset of entry nodes from a multi-skill `.taut` bundle into a standalone, CRC32-verified `.taut` bundle with automatic dead-code pruning.
 - [x] **M10.3 — Deterministic Multi-Turn Harness Simulator (`taut sim`)**: Add a zero-dependency multi-turn conversation simulator (`taut sim <BUNDLE.taut> --script <TURNS.jsonl>`) that executes scripted multi-turn sessions, verifies register isolation across turns, and reports aggregate token-savings and escape-hatch statistics.
+
+---
+
+## Phase 11: v0.7 Provenance Signing, Compatibility & Bundle Catalog
+
+- [ ] **M11.1 — Bundle Provenance Signing & Verification (`taut sign` / `taut verify --hmac-key`)**: Add zero-dependency HMAC-SHA256 detached signature generation and verification (`.taut.sig`) over `.taut` bundle bytes and provenance metadata so CI/CD pipelines can attest and verify trusted skill bundles offline.
+- [ ] **M11.2 — Bundle Upgrade & Contract Compatibility Checker (`taut compat`)**: Add a CLI command comparing an old and new `.taut` bundle for breaking contract changes (removed skills, removed or renamed tools, escalated tool side-effect classes, or dropped root routing targets) with `--strict` and `--json` CI gates.
+- [ ] **M11.3 — Deterministic Local Bundle Catalog & Manifest Index (`taut catalog`)**: Add a CLI command that scans a directory of `.taut` bundles, verifies CRC32 integrity, computes SHA-256 digests and aggregate zero-idle metrics, and emits a deterministic JSON or Markdown catalog for multi-bundle deployments.

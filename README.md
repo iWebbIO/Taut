@@ -17,9 +17,9 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | --- | --- |
 | `crates/taut-format` | Binary `.taut` v1 container, header/section directory, IEEE CRC32 integrity checks, codecs for metadata, shards, tools, quantized vectors, and state graphs, plus deterministic corruption/truncation fuzz tests |
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
-| `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
-| `crates/taut-runtime` | Deterministic `StateMachineExecutor`, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `lock`, `inspect`, `verify`, `dump`, `diff`, `route`, `audit-routing`, `run`, `replay`, and `bench` |
+| `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
+| `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
+| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `extract`, `lock`, `inspect`, `verify`, `dump`, `diff`, `route`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
 
 ## Quickstart
 
@@ -41,7 +41,7 @@ cargo run -p taut-cli -- check \
   --strict
 ```
 
-Compile the 3-skill reference example (`examples/multi-skill/`) into a single `.taut` bundle, prune dead code, and pin reproducible SHA-256/CRC32 digests in `taut.lock`:
+Compile the 3-skill reference example (`examples/multi-skill/`) into a single `.taut` bundle, prune dead code, extract or split individual skills, and pin reproducible SHA-256/CRC32 digests in `taut.lock`:
 
 ```bash
 cargo run -p taut-cli -- compile \
@@ -50,9 +50,15 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.5.0
+  --version 0.6.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
+
+cargo run -p taut-cli -- extract /tmp/multi-skill.taut \
+  --skill billing_refund \
+  -o /tmp/billing-only.taut
+
+cargo run -p taut-cli -- extract /tmp/multi-skill.taut --split-dir /tmp/split-skills
 
 cargo run -p taut-cli -- lock \
   examples/multi-skill/incident_triage.taut.toml \
@@ -108,12 +114,22 @@ cargo run -p taut-cli -- audit-routing /tmp/multi-skill.taut \
   --json
 ```
 
-Execute the deterministic harness, export an NDJSON trace baseline, and replay it across bundle upgrades to verify zero regressions:
+Execute the deterministic harness with optional runtime `ToolPolicy` guards (`--deny-side-effect`, `--allow-tool`), simulate scripted multi-turn sessions (`taut sim`), and replay exported NDJSON traces across bundle upgrades:
 
 ```bash
 cargo run -p taut-cli -- run /tmp/multi-skill.taut \
   --query "refund customer billing invoice and reverse duplicate stripe charge" \
   --trace-out /tmp/refund-baseline.ndjson
+
+cargo run -p taut-cli -- run /tmp/multi-skill.taut \
+  --query "refund customer billing invoice and reverse duplicate stripe charge" \
+  --deny-side-effect external_irreversible \
+  --trace-out /tmp/refund-blocked.ndjson
+
+cargo run -p taut-cli -- sim /tmp/multi-skill.taut \
+  --script turns.jsonl \
+  --max-escape-rate 0.25 \
+  --json
 
 cargo run -p taut-cli -- replay /tmp/multi-skill.taut \
   --trace /tmp/refund-baseline.ndjson \
@@ -148,6 +164,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.5 milestones and upcoming v0.6 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.6 milestones and upcoming v0.7 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough
