@@ -15,11 +15,11 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 
 | Crate | Responsibility |
 | --- | --- |
-| `crates/taut-format` | Binary `.taut` v1 container, header/section directory, IEEE CRC32 integrity checks, codecs for metadata, shards, tools, quantized vectors, and state graphs, plus deterministic corruption/truncation fuzz tests |
+| `crates/taut-format` | Binary `.taut` v1 container, header/section directory, IEEE CRC32 integrity checks, codecs for metadata, shards, tools, quantized vectors, and state graphs, golden v1.0 wire-stability conformance fixtures, plus deterministic corruption/truncation fuzz tests |
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `fmt`, `check`, `compile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing 29 subcommands: `init`, `migrate`, `fmt`, `check`, `compile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `release-check`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
 
 ## Quickstart
 
@@ -56,13 +56,13 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.9.0
+  --version 1.0.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
 cargo run -p taut-cli -- patch /tmp/multi-skill.taut \
   -o /tmp/multi-skill.patched.taut \
-  --version 0.9.1 \
+  --version 1.0.1 \
   --min-confidence 0.55 \
   --max-retries 2 \
   --json
@@ -83,7 +83,7 @@ cargo run -p taut-cli -- lock \
 cargo run -p taut-cli -- lock --check /tmp/taut.lock --json
 ```
 
-Sign a bundle with detached HMAC-SHA256 provenance (`.taut.sig`), verify CRC32 integrity, signature authenticity, and CI budget/side-effect policies, run the unified `taut doctor` CI health suite, check upgrade contract compatibility, and build a local bundle catalog:
+Sign a bundle with detached HMAC-SHA256 provenance (`.taut.sig`), verify CRC32 integrity, signature authenticity, and CI budget/side-effect policies, run `taut doctor` or the unified `taut release-check` pre-release gate, check upgrade contract compatibility, and build a local bundle catalog:
 
 ```bash
 cargo run -p taut-cli -- sign /tmp/multi-skill.taut \
@@ -104,9 +104,26 @@ cargo run -p taut-cli -- doctor /tmp/multi-skill.taut \
   --strict \
   --json
 
+cargo run -p taut-cli -- release-check /tmp/multi-skill.taut \
+  --lock /tmp/taut.lock \
+  --hmac-key-file /tmp/signing.key \
+  --corpus /tmp/routing_eval.tsv \
+  --min-accuracy 0.95 \
+  --strict \
+  --json
+
 cargo run -p taut-cli -- compat /tmp/v1.taut /tmp/v2.taut --strict --json
 
 cargo run -p taut-cli -- catalog /tmp/split-skills --format markdown
+```
+
+Generate deterministic shell completions (`bash`, `zsh`, `fish`) or a synchronized Markdown CLI reference directly from the command registry:
+
+```bash
+cargo run -p taut-cli -- completions bash -o /tmp/taut.bash
+cargo run -p taut-cli -- completions zsh -o /tmp/_taut
+cargo run -p taut-cli -- completions fish -o /tmp/taut.fish
+cargo run -p taut-cli -- completions markdown -o /tmp/CLI.md
 ```
 
 Inspect CRC32 integrity, shard token budgets, tool scopes, pairwise trigger collisions, and exact per-section byte ownership / optimization headroom:
@@ -205,6 +222,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.9 milestones and upcoming v1.0 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v1.0 milestones and upcoming v1.1 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough
