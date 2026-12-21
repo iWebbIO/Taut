@@ -8,6 +8,7 @@ mod check_cmd;
 mod commands;
 mod compat_cmd;
 mod diff_cmd;
+mod doctor_cmd;
 mod dump_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
@@ -60,6 +61,7 @@ COMMANDS:
     catalog        Scan a directory of .taut bundles and emit a deterministic JSON/Markdown catalog
     explain-route  Explain zero-token quantized routing scores, bucket attributions, and margin deltas
     profile        Profile exact byte ownership across sections, heaviest entities, and optimization headroom
+    doctor         Run unified CI health check (CRC32, budgets, collisions, headroom, HMAC signature)
 
 OPTIONS:
     -h, --help       Print help information
@@ -115,6 +117,7 @@ where
         "catalog" => catalog_cmd::cmd_catalog(rest),
         "explain-route" => explain_route_cmd::cmd_explain_route(rest),
         "profile" => profile_cmd::cmd_profile(rest),
+        "doctor" => doctor_cmd::cmd_doctor(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -165,6 +168,7 @@ mod tests {
         assert!(out.contains("catalog"));
         assert!(out.contains("explain-route"));
         assert!(out.contains("profile"));
+        assert!(out.contains("doctor"));
     }
 
     #[test]
