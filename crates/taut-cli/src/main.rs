@@ -9,6 +9,7 @@ mod commands;
 mod compat_cmd;
 mod diff_cmd;
 mod dump_cmd;
+mod explain_route_cmd;
 mod extract_cmd;
 mod init_cmd;
 mod lock_cmd;
@@ -56,6 +57,7 @@ COMMANDS:
     sign           Generate a detached HMAC-SHA256 provenance signature (.taut.sig) for a .taut bundle
     compat         Check contract compatibility between old and new .taut bundles for breaking changes
     catalog        Scan a directory of .taut bundles and emit a deterministic JSON/Markdown catalog
+    explain-route  Explain zero-token quantized routing scores, bucket attributions, and margin deltas
 
 OPTIONS:
     -h, --help       Print help information
@@ -109,6 +111,7 @@ where
         "sign" => sign_cmd::cmd_sign(rest),
         "compat" => compat_cmd::cmd_compat(rest),
         "catalog" => catalog_cmd::cmd_catalog(rest),
+        "explain-route" => explain_route_cmd::cmd_explain_route(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -157,6 +160,7 @@ mod tests {
         assert!(out.contains("sign"));
         assert!(out.contains("compat"));
         assert!(out.contains("catalog"));
+        assert!(out.contains("explain-route"));
     }
 
     #[test]

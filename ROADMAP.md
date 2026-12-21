@@ -91,6 +91,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 12: v0.8 Explainability, Footprint Profiling & Unified CI Diagnostics
 
-- [ ] **M12.1 — Routing Explainability & Feature Attribution (`taut explain-route`)**: Add a zero-token diagnostic command (`taut explain-route <BUNDLE.taut> --query <TEXT>`) that breaks down top-k quantized vector scores, active query feature hash buckets, ambiguity margins, and confidence-threshold deltas to help authors tune triggers cleanly.
+- [x] **M12.1 — Routing Explainability & Feature Attribution (`taut explain-route`)**: Add a zero-token diagnostic command (`taut explain-route <BUNDLE.taut> --query <TEXT>`) that breaks down top-k quantized vector scores, active query feature hash buckets, ambiguity margins, and confidence-threshold deltas to help authors tune triggers cleanly.
 - [ ] **M12.2 — Bundle Footprint & Section Size Profiler (`taut profile`)**: Add a CLI command (`taut profile <BUNDLE.taut>`) that breaks down exact byte ownership across header, directory, metadata, shards, tool schemas, quantized vectors, and state graph, highlighting the heaviest entities and optimization headroom in text or `--json`.
 - [ ] **M12.3 — Unified CI Health & Policy Suite (`taut doctor`)**: Add a single-command bundle health check (`taut doctor <BUNDLE.taut>`) that runs CRC32 integrity verification, shard/tool budget checks, pairwise trigger collision audit, optional detached HMAC signature check, and zero-idle invariant assertions in one unified human or `--json` report.
