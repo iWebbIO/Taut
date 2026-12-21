@@ -14,6 +14,7 @@ mod migrate_cmd;
 mod optimize_cmd;
 mod replay_cmd;
 mod runtime_cmd;
+mod sim_cmd;
 mod verify_cmd;
 
 use std::env;
@@ -48,6 +49,7 @@ COMMANDS:
     optimize       Prune unreachable nodes, unused shards/tools, and duplicate vectors from a .taut bundle
     migrate        Analyze legacy SKILL.md / JSON tool dumps and scaffold a budget-compliant .taut.toml
     extract        Extract a single skill or entry-node subset, or split a multi-skill .taut bundle
+    sim            Simulate a scripted multi-turn JSONL session with register-isolation and token metrics
 
 OPTIONS:
     -h, --help       Print help information
@@ -97,6 +99,7 @@ where
         "optimize" => optimize_cmd::cmd_optimize(rest),
         "migrate" => migrate_cmd::cmd_migrate(rest),
         "extract" => extract_cmd::cmd_extract(rest),
+        "sim" => sim_cmd::cmd_sim(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -141,6 +144,7 @@ mod tests {
         assert!(out.contains("optimize"));
         assert!(out.contains("migrate"));
         assert!(out.contains("extract"));
+        assert!(out.contains("sim"));
     }
 
     #[test]
