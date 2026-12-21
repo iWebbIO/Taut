@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `extract`, `lock`, `sign`, `verify`, `compat`, `catalog`, `inspect`, `dump`, `diff`, `route`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing `init`, `migrate`, `check`, `compile`, `merge`, `optimize`, `extract`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
 
 ## Quickstart
 
@@ -50,7 +50,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 0.7.0
+  --version 0.8.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
@@ -70,7 +70,7 @@ cargo run -p taut-cli -- lock \
 cargo run -p taut-cli -- lock --check /tmp/taut.lock --json
 ```
 
-Sign a bundle with detached HMAC-SHA256 provenance (`.taut.sig`), verify CRC32 integrity, signature authenticity, and CI budget/side-effect policies, check upgrade contract compatibility, and build a local bundle catalog:
+Sign a bundle with detached HMAC-SHA256 provenance (`.taut.sig`), verify CRC32 integrity, signature authenticity, and CI budget/side-effect policies, run the unified `taut doctor` CI health suite, check upgrade contract compatibility, and build a local bundle catalog:
 
 ```bash
 cargo run -p taut-cli -- sign /tmp/multi-skill.taut \
@@ -85,15 +85,22 @@ cargo run -p taut-cli -- verify /tmp/multi-skill.taut \
   --max-tools-per-node 3 \
   --json
 
+cargo run -p taut-cli -- doctor /tmp/multi-skill.taut \
+  --hmac-key-file /tmp/signing.key \
+  --max-bundle-bytes 65536 \
+  --strict \
+  --json
+
 cargo run -p taut-cli -- compat /tmp/v1.taut /tmp/v2.taut --strict --json
 
 cargo run -p taut-cli -- catalog /tmp/split-skills --format markdown
 ```
 
-Inspect CRC32 integrity, shard token budgets, tool scopes, and pairwise trigger collisions:
+Inspect CRC32 integrity, shard token budgets, tool scopes, pairwise trigger collisions, and exact per-section byte ownership / optimization headroom:
 
 ```bash
 cargo run -p taut-cli -- inspect /tmp/multi-skill.taut
+cargo run -p taut-cli -- profile /tmp/multi-skill.taut --json
 ```
 
 Disassemble a `.taut` bundle into a Markdown audit report, Mermaid flowchart, Graphviz DOT graph, or JSON inventory:
@@ -111,11 +118,15 @@ cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut
 cargo run -p taut-cli -- diff /tmp/v1.taut /tmp/v2.taut --json
 ```
 
-Run zero-token local routing diagnostics and audit routing accuracy/confusion pairs against a labeled TSV or JSONL corpus:
+Run zero-token local routing diagnostics, explain feature-bucket attributions and ambiguity margins, and audit routing accuracy/confusion pairs against a labeled TSV or JSONL corpus:
 
 ```bash
 cargo run -p taut-cli -- route /tmp/multi-skill.taut \
   --query "investigate production database outage and check cluster error logs"
+
+cargo run -p taut-cli -- explain-route /tmp/multi-skill.taut \
+  --query "investigate production database outage and check cluster error logs" \
+  --json
 
 cargo run -p taut-cli -- audit-routing /tmp/multi-skill.taut \
   --corpus routing_eval.tsv \
@@ -174,6 +185,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.7 milestones and upcoming v0.8 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v0.8 milestones and upcoming v0.9 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough

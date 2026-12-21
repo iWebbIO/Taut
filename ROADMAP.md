@@ -94,3 +94,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M12.1 — Routing Explainability & Feature Attribution (`taut explain-route`)**: Add a zero-token diagnostic command (`taut explain-route <BUNDLE.taut> --query <TEXT>`) that breaks down top-k quantized vector scores, active query feature hash buckets, ambiguity margins, and confidence-threshold deltas to help authors tune triggers cleanly.
 - [x] **M12.2 — Bundle Footprint & Section Size Profiler (`taut profile`)**: Add a CLI command (`taut profile <BUNDLE.taut>`) that breaks down exact byte ownership across header, directory, metadata, shards, tool schemas, quantized vectors, and state graph, highlighting the heaviest entities and optimization headroom in text or `--json`.
 - [x] **M12.3 — Unified CI Health & Policy Suite (`taut doctor`)**: Add a single-command bundle health check (`taut doctor <BUNDLE.taut>`) that runs CRC32 integrity verification, shard/tool budget checks, pairwise trigger collision audit, optional detached HMAC signature check, and zero-idle invariant assertions in one unified human or `--json` report.
+
+---
+
+## Phase 13: v0.9 Manifest Formatting, Bundle Patching & Corpus Generation
+
+- [ ] **M13.1 — Canonical Manifest Formatter (`taut fmt`)**: Add a zero-dependency `.taut.toml` canonicalizer and formatter (`taut fmt <MANIFEST.taut.toml>... [--check] [--write]`) that deterministically normalizes section ordering, key sorting, indentation, and whitespace for diff-clean manifests and CI formatting checks.
+- [ ] **M13.2 — Deterministic Bundle Metadata & Threshold Patcher (`taut patch`)**: Add a binary-safe CLI command (`taut patch <BUNDLE.taut> -o <OUT.taut>`) that updates bundle metadata (`--name`, `--version`), tunes per-skill or global routing `min_confidence` and `priority` thresholds, or adjusts escape-hatch caps while re-validating invariants and recomputing section/file CRC32 checksums.
+- [ ] **M13.3 — Offline Evaluation Corpus Generator (`taut gen-corpus`)**: Add a zero-token CLI command (`taut gen-corpus <BUNDLE.taut> [--out <FILE>] [--format tsv|jsonl]`) that synthesizes a deterministic labeled routing evaluation corpus (positive trigger variants, perturbed queries, and out-of-domain escape probes) from a compiled `.taut` bundle to bootstrap `taut audit-routing` CI suites.
