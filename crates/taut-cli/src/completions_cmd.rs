@@ -214,6 +214,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Export deterministic SPDX/CycloneDX/JSON SBOM and capability inventory for a .taut bundle",
         flags: &["--format", "-o", "--out"],
     },
+    CommandSpec {
+        name: "conflict-check",
+        summary: "Scan multiple .taut bundles for cross-bundle routing, skill, and tool conflicts",
+        flags: &["--threshold", "--allow-tool-overlap", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -439,7 +444,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 30);
+        assert_eq!(COMMAND_REGISTRY.len(), 31);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

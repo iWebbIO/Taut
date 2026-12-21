@@ -8,6 +8,7 @@ mod check_cmd;
 mod commands;
 mod compat_cmd;
 mod completions_cmd;
+mod conflict_check_cmd;
 mod diff_cmd;
 mod doctor_cmd;
 mod dump_cmd;
@@ -74,6 +75,7 @@ COMMANDS:
     release-check  Run unified v1.0 pre-release gate (doctor, lock, compat, HMAC sig, routing corpus)
     completions    Generate deterministic bash/zsh/fish shell completions or Markdown CLI reference
     sbom           Export deterministic SPDX/CycloneDX/JSON SBOM and capability inventory for a .taut bundle
+    conflict-check Scan multiple .taut bundles for cross-bundle routing, skill, and tool conflicts
 
 OPTIONS:
     -h, --help       Print help information
@@ -136,6 +138,7 @@ where
         "release-check" => release_check_cmd::cmd_release_check(rest),
         "completions" => completions_cmd::cmd_completions(rest),
         "sbom" => sbom_cmd::cmd_sbom(rest),
+        "conflict-check" => conflict_check_cmd::cmd_conflict_check(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -193,6 +196,7 @@ mod tests {
         assert!(out.contains("release-check"));
         assert!(out.contains("completions"));
         assert!(out.contains("sbom"));
+        assert!(out.contains("conflict-check"));
     }
 
     #[test]
@@ -248,5 +252,8 @@ mod tests {
         assert!(comp_help.contains("markdown"));
         let sbom_help = dispatch(["taut", "sbom", "--help"]).expect("sbom help");
         assert!(sbom_help.contains("cyclonedx"));
+        let conf_help =
+            dispatch(["taut", "conflict-check", "--help"]).expect("conflict-check help");
+        assert!(conf_help.contains("--allow-tool-overlap"));
     }
 }
