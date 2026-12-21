@@ -5,6 +5,7 @@ mod audit_routing_cmd;
 mod bench_cmd;
 mod check_cmd;
 mod commands;
+mod compat_cmd;
 mod diff_cmd;
 mod dump_cmd;
 mod extract_cmd;
@@ -52,6 +53,7 @@ COMMANDS:
     extract        Extract a single skill or entry-node subset, or split a multi-skill .taut bundle
     sim            Simulate a scripted multi-turn JSONL session with register-isolation and token metrics
     sign           Generate a detached HMAC-SHA256 provenance signature (.taut.sig) for a .taut bundle
+    compat         Check contract compatibility between old and new .taut bundles for breaking changes
 
 OPTIONS:
     -h, --help       Print help information
@@ -103,6 +105,7 @@ where
         "extract" => extract_cmd::cmd_extract(rest),
         "sim" => sim_cmd::cmd_sim(rest),
         "sign" => sign_cmd::cmd_sign(rest),
+        "compat" => compat_cmd::cmd_compat(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -149,6 +152,7 @@ mod tests {
         assert!(out.contains("extract"));
         assert!(out.contains("sim"));
         assert!(out.contains("sign"));
+        assert!(out.contains("compat"));
     }
 
     #[test]
