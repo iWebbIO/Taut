@@ -3,6 +3,7 @@
 
 mod audit_routing_cmd;
 mod bench_cmd;
+mod catalog_cmd;
 mod check_cmd;
 mod commands;
 mod compat_cmd;
@@ -54,6 +55,7 @@ COMMANDS:
     sim            Simulate a scripted multi-turn JSONL session with register-isolation and token metrics
     sign           Generate a detached HMAC-SHA256 provenance signature (.taut.sig) for a .taut bundle
     compat         Check contract compatibility between old and new .taut bundles for breaking changes
+    catalog        Scan a directory of .taut bundles and emit a deterministic JSON/Markdown catalog
 
 OPTIONS:
     -h, --help       Print help information
@@ -106,6 +108,7 @@ where
         "sim" => sim_cmd::cmd_sim(rest),
         "sign" => sign_cmd::cmd_sign(rest),
         "compat" => compat_cmd::cmd_compat(rest),
+        "catalog" => catalog_cmd::cmd_catalog(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -153,6 +156,7 @@ mod tests {
         assert!(out.contains("sim"));
         assert!(out.contains("sign"));
         assert!(out.contains("compat"));
+        assert!(out.contains("catalog"));
     }
 
     #[test]
