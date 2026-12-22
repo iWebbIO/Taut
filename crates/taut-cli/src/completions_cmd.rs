@@ -259,6 +259,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Reconstruct canonical .taut.toml skill manifests from a compiled .taut bundle",
         flags: &["-o", "--out", "--force", "--json"],
     },
+    CommandSpec {
+        name: "policy-diff",
+        summary: "Diff per-node side-effect ceilings, tools, and register/retry drift between bundles",
+        flags: &["--fail-on-escalation", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -484,7 +489,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 39);
+        assert_eq!(COMMAND_REGISTRY.len(), 40);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

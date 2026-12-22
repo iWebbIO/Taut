@@ -24,6 +24,7 @@ mod lock_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
 mod patch_cmd;
+mod policy_diff_cmd;
 mod policy_matrix_cmd;
 mod profile_cmd;
 mod release_check_cmd;
@@ -92,6 +93,7 @@ COMMANDS:
     tune-router    Sweep routing confidence thresholds and ambiguity margins offline on a labeled corpus
     policy-matrix  Export deterministic per-skill, per-node capability and security review matrix
     decompile      Reconstruct canonical .taut.toml skill manifests from a compiled .taut bundle
+    policy-diff    Diff per-node side-effect ceilings, tools, and register/retry drift between bundles
 
 OPTIONS:
     -h, --help       Print help information
@@ -163,6 +165,7 @@ where
         "tune-router" => tune_router_cmd::cmd_tune_router(rest),
         "policy-matrix" => policy_matrix_cmd::cmd_policy_matrix(rest),
         "decompile" => decompile_cmd::cmd_decompile(rest),
+        "policy-diff" => policy_diff_cmd::cmd_policy_diff(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -229,6 +232,7 @@ mod tests {
         assert!(out.contains("tune-router"));
         assert!(out.contains("policy-matrix"));
         assert!(out.contains("decompile"));
+        assert!(out.contains("policy-diff"));
     }
 
     #[test]
