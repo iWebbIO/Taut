@@ -17,6 +17,7 @@ mod dump_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
 mod fmt_cmd;
+mod fuzz_route_cmd;
 mod gen_corpus_cmd;
 mod graph_check_cmd;
 mod init_cmd;
@@ -96,6 +97,7 @@ COMMANDS:
     decompile      Reconstruct canonical .taut.toml skill manifests from a compiled .taut bundle
     policy-diff    Diff per-node side-effect ceilings, tools, and register/retry drift between bundles
     sarif          Run static graph, schema, and budget checks and emit a SARIF 2.1.0 JSON report
+    fuzz-route     Stress-test local routing stability under deterministic query perturbations
 
 OPTIONS:
     -h, --help       Print help information
@@ -169,6 +171,7 @@ where
         "decompile" => decompile_cmd::cmd_decompile(rest),
         "policy-diff" => policy_diff_cmd::cmd_policy_diff(rest),
         "sarif" => sarif_cmd::cmd_sarif(rest),
+        "fuzz-route" => fuzz_route_cmd::cmd_fuzz_route(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -237,6 +240,7 @@ mod tests {
         assert!(out.contains("decompile"));
         assert!(out.contains("policy-diff"));
         assert!(out.contains("sarif"));
+        assert!(out.contains("fuzz-route"));
     }
 
     #[test]

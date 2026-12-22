@@ -269,6 +269,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Run static graph, schema, and budget checks and emit a SARIF 2.1.0 JSON report",
         flags: &["-o", "--out", "--max-schema-bytes", "--max-shard-tokens", "--max-tools-per-node", "--strict"],
     },
+    CommandSpec {
+        name: "fuzz-route",
+        summary: "Stress-test local routing stability under deterministic query perturbations",
+        flags: &["-c", "--corpus", "--seed", "--mutations", "--max-flip-rate", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -494,7 +499,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 41);
+        assert_eq!(COMMAND_REGISTRY.len(), 42);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
