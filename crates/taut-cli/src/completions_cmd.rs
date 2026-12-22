@@ -249,6 +249,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Sweep routing confidence thresholds and ambiguity margins offline on a labeled corpus",
         flags: &["-c", "--corpus", "--format", "--confidences", "--margins", "--min-accuracy", "--max-escape-rate", "--top", "--json"],
     },
+    CommandSpec {
+        name: "policy-matrix",
+        summary: "Export deterministic per-skill, per-node capability and security review matrix",
+        flags: &["--format", "--json", "-o", "--out"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -474,7 +479,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 37);
+        assert_eq!(COMMAND_REGISTRY.len(), 38);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

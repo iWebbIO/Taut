@@ -23,6 +23,7 @@ mod lock_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
 mod patch_cmd;
+mod policy_matrix_cmd;
 mod profile_cmd;
 mod release_check_cmd;
 mod replay_cmd;
@@ -88,6 +89,7 @@ COMMANDS:
     test           Run a declarative JSONL smoke-test suite against a .taut bundle with CI exit codes
     schema-audit   Audit compiled tool JSON schemas, side-effect alignment, and node tool-scope caps
     tune-router    Sweep routing confidence thresholds and ambiguity margins offline on a labeled corpus
+    policy-matrix  Export deterministic per-skill, per-node capability and security review matrix
 
 OPTIONS:
     -h, --help       Print help information
@@ -157,6 +159,7 @@ where
         "test" => test_cmd::cmd_test(rest),
         "schema-audit" => schema_audit_cmd::cmd_schema_audit(rest),
         "tune-router" => tune_router_cmd::cmd_tune_router(rest),
+        "policy-matrix" => policy_matrix_cmd::cmd_policy_matrix(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -221,6 +224,7 @@ mod tests {
         assert!(out.contains("test"));
         assert!(out.contains("schema-audit"));
         assert!(out.contains("tune-router"));
+        assert!(out.contains("policy-matrix"));
     }
 
     #[test]
