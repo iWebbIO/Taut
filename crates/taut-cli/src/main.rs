@@ -10,6 +10,7 @@ mod commands;
 mod compat_cmd;
 mod completions_cmd;
 mod conflict_check_cmd;
+mod decompile_cmd;
 mod diff_cmd;
 mod doctor_cmd;
 mod dump_cmd;
@@ -90,6 +91,7 @@ COMMANDS:
     schema-audit   Audit compiled tool JSON schemas, side-effect alignment, and node tool-scope caps
     tune-router    Sweep routing confidence thresholds and ambiguity margins offline on a labeled corpus
     policy-matrix  Export deterministic per-skill, per-node capability and security review matrix
+    decompile      Reconstruct canonical .taut.toml skill manifests from a compiled .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -160,6 +162,7 @@ where
         "schema-audit" => schema_audit_cmd::cmd_schema_audit(rest),
         "tune-router" => tune_router_cmd::cmd_tune_router(rest),
         "policy-matrix" => policy_matrix_cmd::cmd_policy_matrix(rest),
+        "decompile" => decompile_cmd::cmd_decompile(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -225,6 +228,7 @@ mod tests {
         assert!(out.contains("schema-audit"));
         assert!(out.contains("tune-router"));
         assert!(out.contains("policy-matrix"));
+        assert!(out.contains("decompile"));
     }
 
     #[test]

@@ -254,6 +254,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Export deterministic per-skill, per-node capability and security review matrix",
         flags: &["--format", "--json", "-o", "--out"],
     },
+    CommandSpec {
+        name: "decompile",
+        summary: "Reconstruct canonical .taut.toml skill manifests from a compiled .taut bundle",
+        flags: &["-o", "--out", "--force", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -479,7 +484,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 38);
+        assert_eq!(COMMAND_REGISTRY.len(), 39);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
