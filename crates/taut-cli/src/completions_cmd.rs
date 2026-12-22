@@ -274,6 +274,19 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Stress-test local routing stability under deterministic query perturbations",
         flags: &["-c", "--corpus", "--seed", "--mutations", "--max-flip-rate", "--json"],
     },
+    CommandSpec {
+        name: "cosign",
+        summary: "Verify multi-signer HMAC-SHA256 signature quorums and key-rotation policies",
+        flags: &[
+            "--sig",
+            "--keys",
+            "--threshold",
+            "--allow-key-id",
+            "--require-distinct-signers",
+            "--reject-grace",
+            "--json",
+        ],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -499,7 +512,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 42);
+        assert_eq!(COMMAND_REGISTRY.len(), 43);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

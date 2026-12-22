@@ -10,6 +10,7 @@ mod commands;
 mod compat_cmd;
 mod completions_cmd;
 mod conflict_check_cmd;
+mod cosign_cmd;
 mod decompile_cmd;
 mod diff_cmd;
 mod doctor_cmd;
@@ -98,6 +99,7 @@ COMMANDS:
     policy-diff    Diff per-node side-effect ceilings, tools, and register/retry drift between bundles
     sarif          Run static graph, schema, and budget checks and emit a SARIF 2.1.0 JSON report
     fuzz-route     Stress-test local routing stability under deterministic query perturbations
+    cosign         Verify multi-signer HMAC-SHA256 signature quorums and key-rotation policies
 
 OPTIONS:
     -h, --help       Print help information
@@ -172,6 +174,7 @@ where
         "policy-diff" => policy_diff_cmd::cmd_policy_diff(rest),
         "sarif" => sarif_cmd::cmd_sarif(rest),
         "fuzz-route" => fuzz_route_cmd::cmd_fuzz_route(rest),
+        "cosign" => cosign_cmd::cmd_cosign(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -241,6 +244,7 @@ mod tests {
         assert!(out.contains("policy-diff"));
         assert!(out.contains("sarif"));
         assert!(out.contains("fuzz-route"));
+        assert!(out.contains("cosign"));
     }
 
     #[test]
