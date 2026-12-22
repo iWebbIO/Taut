@@ -28,6 +28,7 @@ mod release_check_cmd;
 mod replay_cmd;
 mod runtime_cmd;
 mod sbom_cmd;
+mod schema_audit_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod test_cmd;
@@ -84,6 +85,7 @@ COMMANDS:
     graph-check    Verify state-graph reachability, termination, cycles, max depth, and register dataflow
     trace-stats    Aggregate NDJSON execution traces into pruning savings, escape-rate, and tool reports
     test           Run a declarative JSONL smoke-test suite against a .taut bundle with CI exit codes
+    schema-audit   Audit compiled tool JSON schemas, side-effect alignment, and node tool-scope caps
 
 OPTIONS:
     -h, --help       Print help information
@@ -151,6 +153,7 @@ where
         "graph-check" => graph_check_cmd::cmd_graph_check(rest),
         "trace-stats" => trace_stats_cmd::cmd_trace_stats(rest),
         "test" => test_cmd::cmd_test(rest),
+        "schema-audit" => schema_audit_cmd::cmd_schema_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -213,6 +216,7 @@ mod tests {
         assert!(out.contains("graph-check"));
         assert!(out.contains("trace-stats"));
         assert!(out.contains("test"));
+        assert!(out.contains("schema-audit"));
     }
 
     #[test]
