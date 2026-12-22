@@ -33,6 +33,7 @@ mod sign_cmd;
 mod sim_cmd;
 mod test_cmd;
 mod trace_stats_cmd;
+mod tune_router_cmd;
 mod verify_cmd;
 
 use std::env;
@@ -86,6 +87,7 @@ COMMANDS:
     trace-stats    Aggregate NDJSON execution traces into pruning savings, escape-rate, and tool reports
     test           Run a declarative JSONL smoke-test suite against a .taut bundle with CI exit codes
     schema-audit   Audit compiled tool JSON schemas, side-effect alignment, and node tool-scope caps
+    tune-router    Sweep routing confidence thresholds and ambiguity margins offline on a labeled corpus
 
 OPTIONS:
     -h, --help       Print help information
@@ -154,6 +156,7 @@ where
         "trace-stats" => trace_stats_cmd::cmd_trace_stats(rest),
         "test" => test_cmd::cmd_test(rest),
         "schema-audit" => schema_audit_cmd::cmd_schema_audit(rest),
+        "tune-router" => tune_router_cmd::cmd_tune_router(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -217,6 +220,7 @@ mod tests {
         assert!(out.contains("trace-stats"));
         assert!(out.contains("test"));
         assert!(out.contains("schema-audit"));
+        assert!(out.contains("tune-router"));
     }
 
     #[test]

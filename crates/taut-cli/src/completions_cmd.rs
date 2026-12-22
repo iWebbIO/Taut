@@ -244,6 +244,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Audit compiled tool JSON schemas, side-effect alignment, and node tool-scope caps",
         flags: &["--max-schema-bytes", "--max-properties", "--max-tools-per-node", "--require-required-fields", "--forbid-side-effect", "--strict", "--json"],
     },
+    CommandSpec {
+        name: "tune-router",
+        summary: "Sweep routing confidence thresholds and ambiguity margins offline on a labeled corpus",
+        flags: &["-c", "--corpus", "--format", "--confidences", "--margins", "--min-accuracy", "--max-escape-rate", "--top", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -469,7 +474,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 36);
+        assert_eq!(COMMAND_REGISTRY.len(), 37);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
