@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing 29 subcommands: `init`, `migrate`, `fmt`, `check`, `compile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `release-check`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing 32 subcommands: `init`, `migrate`, `fmt`, `check`, `compile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `sbom`, `conflict-check`, `budget-gate`, `release-check`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `run`, `sim`, `replay`, and `bench` |
 
 ## Quickstart
 
@@ -56,13 +56,13 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 1.0.0
+  --version 1.1.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
 cargo run -p taut-cli -- patch /tmp/multi-skill.taut \
   -o /tmp/multi-skill.patched.taut \
-  --version 1.0.1 \
+  --version 1.1.1 \
   --min-confidence 0.55 \
   --max-retries 2 \
   --json
@@ -115,6 +115,18 @@ cargo run -p taut-cli -- release-check /tmp/multi-skill.taut \
 cargo run -p taut-cli -- compat /tmp/v1.taut /tmp/v2.taut --strict --json
 
 cargo run -p taut-cli -- catalog /tmp/split-skills --format markdown
+```
+
+Export deterministic SPDX 2.3 / CycloneDX 1.5 / JSON SBOMs, scan multiple bundles for cross-bundle routing or tool conflicts, and gate candidate bundles against baseline token, byte, and routing latency budgets:
+
+```bash
+cargo run -p taut-cli -- sbom /tmp/multi-skill.taut   --format spdx   -o /tmp/multi-skill.spdx.json
+
+cargo run -p taut-cli -- sbom /tmp/multi-skill.taut   --format cyclonedx   -o /tmp/multi-skill.cdx.json
+
+cargo run -p taut-cli -- conflict-check /tmp/split-skills/*.taut   --threshold 0.92   --json
+
+cargo run -p taut-cli -- budget-gate /tmp/v1.taut /tmp/v2.taut   --max-token-delta 0   --max-byte-delta 512   --max-p99-us 5000   --json
 ```
 
 Generate deterministic shell completions (`bash`, `zsh`, `fish`) or a synchronized Markdown CLI reference directly from the command registry:
@@ -222,6 +234,6 @@ RUSTFLAGS="-D warnings" cargo test --workspace --all-targets
 ## Documentation
 
 - [`SPEC.md`](SPEC.md) — Binary `.taut` v1 format, compilation pipeline, and runtime execution contract
-- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v1.0 milestones and upcoming v1.1 roadmap
+- [`ROADMAP.md`](ROADMAP.md) — Completed v0.1–v1.1 milestones and upcoming v1.2 roadmap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contribution workflow and non-negotiable quality gates
 - [`examples/multi-skill/README.md`](examples/multi-skill/README.md) — Multi-skill reference walkthrough
