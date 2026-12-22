@@ -264,6 +264,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Diff per-node side-effect ceilings, tools, and register/retry drift between bundles",
         flags: &["--fail-on-escalation", "--json"],
     },
+    CommandSpec {
+        name: "sarif",
+        summary: "Run static graph, schema, and budget checks and emit a SARIF 2.1.0 JSON report",
+        flags: &["-o", "--out", "--max-schema-bytes", "--max-shard-tokens", "--max-tools-per-node", "--strict"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -489,7 +494,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 40);
+        assert_eq!(COMMAND_REGISTRY.len(), 41);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

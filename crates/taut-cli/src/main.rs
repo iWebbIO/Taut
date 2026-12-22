@@ -30,6 +30,7 @@ mod profile_cmd;
 mod release_check_cmd;
 mod replay_cmd;
 mod runtime_cmd;
+mod sarif_cmd;
 mod sbom_cmd;
 mod schema_audit_cmd;
 mod sign_cmd;
@@ -94,6 +95,7 @@ COMMANDS:
     policy-matrix  Export deterministic per-skill, per-node capability and security review matrix
     decompile      Reconstruct canonical .taut.toml skill manifests from a compiled .taut bundle
     policy-diff    Diff per-node side-effect ceilings, tools, and register/retry drift between bundles
+    sarif          Run static graph, schema, and budget checks and emit a SARIF 2.1.0 JSON report
 
 OPTIONS:
     -h, --help       Print help information
@@ -166,6 +168,7 @@ where
         "policy-matrix" => policy_matrix_cmd::cmd_policy_matrix(rest),
         "decompile" => decompile_cmd::cmd_decompile(rest),
         "policy-diff" => policy_diff_cmd::cmd_policy_diff(rest),
+        "sarif" => sarif_cmd::cmd_sarif(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -233,6 +236,7 @@ mod tests {
         assert!(out.contains("policy-matrix"));
         assert!(out.contains("decompile"));
         assert!(out.contains("policy-diff"));
+        assert!(out.contains("sarif"));
     }
 
     #[test]
