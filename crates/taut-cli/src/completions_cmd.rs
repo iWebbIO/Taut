@@ -302,6 +302,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Measure int8 quantization SNR, cosine drift, and footprint trade-offs across dims",
         flags: &["-c", "--corpus", "--dims", "--max-drift", "--json"],
     },
+    CommandSpec {
+        name: "registry-index",
+        summary: "Build or verify a deterministic static registry index and digest manifest for a dir",
+        flags: &["-o", "--out", "--verify", "--strict"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -527,7 +532,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 46);
+        assert_eq!(COMMAND_REGISTRY.len(), 47);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

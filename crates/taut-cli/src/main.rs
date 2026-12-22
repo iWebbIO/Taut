@@ -31,6 +31,7 @@ mod policy_diff_cmd;
 mod policy_matrix_cmd;
 mod profile_cmd;
 mod quant_audit_cmd;
+mod registry_index_cmd;
 mod release_check_cmd;
 mod replay_cmd;
 mod runtime_cmd;
@@ -106,6 +107,7 @@ COMMANDS:
     ci-init        Generate deterministic GitHub Actions or GitLab CI bundle-verification workflows
     trace-viz      Render per-turn context budgets, pruned savings, and transitions from an NDJSON trace
     quant-audit    Measure int8 quantization SNR, cosine drift, and footprint trade-offs across dims
+    registry-index Build or verify a deterministic static registry index and digest manifest for a dir
 
 OPTIONS:
     -h, --help       Print help information
@@ -184,6 +186,7 @@ where
         "ci-init" => ci_init_cmd::cmd_ci_init(rest),
         "trace-viz" => trace_viz_cmd::cmd_trace_viz(rest),
         "quant-audit" => quant_audit_cmd::cmd_quant_audit(rest),
+        "registry-index" => registry_index_cmd::cmd_registry_index(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -257,6 +260,7 @@ mod tests {
         assert!(out.contains("ci-init"));
         assert!(out.contains("trace-viz"));
         assert!(out.contains("quant-audit"));
+        assert!(out.contains("registry-index"));
     }
 
     #[test]
