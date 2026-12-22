@@ -17,6 +17,7 @@ mod explain_route_cmd;
 mod extract_cmd;
 mod fmt_cmd;
 mod gen_corpus_cmd;
+mod graph_check_cmd;
 mod init_cmd;
 mod lock_cmd;
 mod migrate_cmd;
@@ -78,6 +79,7 @@ COMMANDS:
     sbom           Export deterministic SPDX/CycloneDX/JSON SBOM and capability inventory for a .taut bundle
     conflict-check Scan multiple .taut bundles for cross-bundle routing, skill, and tool conflicts
     budget-gate    Gate candidate .taut bundles against baseline token, byte, and routing latency budgets
+    graph-check    Verify state-graph reachability, termination, cycles, max depth, and register dataflow
 
 OPTIONS:
     -h, --help       Print help information
@@ -142,6 +144,7 @@ where
         "sbom" => sbom_cmd::cmd_sbom(rest),
         "conflict-check" => conflict_check_cmd::cmd_conflict_check(rest),
         "budget-gate" => budget_gate_cmd::cmd_budget_gate(rest),
+        "graph-check" => graph_check_cmd::cmd_graph_check(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -201,6 +204,7 @@ mod tests {
         assert!(out.contains("sbom"));
         assert!(out.contains("conflict-check"));
         assert!(out.contains("budget-gate"));
+        assert!(out.contains("graph-check"));
     }
 
     #[test]
