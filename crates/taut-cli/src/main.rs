@@ -30,6 +30,7 @@ mod patch_cmd;
 mod policy_diff_cmd;
 mod policy_matrix_cmd;
 mod profile_cmd;
+mod quant_audit_cmd;
 mod release_check_cmd;
 mod replay_cmd;
 mod runtime_cmd;
@@ -104,6 +105,7 @@ COMMANDS:
     cosign         Verify multi-signer HMAC-SHA256 signature quorums and key-rotation policies
     ci-init        Generate deterministic GitHub Actions or GitLab CI bundle-verification workflows
     trace-viz      Render per-turn context budgets, pruned savings, and transitions from an NDJSON trace
+    quant-audit    Measure int8 quantization SNR, cosine drift, and footprint trade-offs across dims
 
 OPTIONS:
     -h, --help       Print help information
@@ -181,6 +183,7 @@ where
         "cosign" => cosign_cmd::cmd_cosign(rest),
         "ci-init" => ci_init_cmd::cmd_ci_init(rest),
         "trace-viz" => trace_viz_cmd::cmd_trace_viz(rest),
+        "quant-audit" => quant_audit_cmd::cmd_quant_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -253,6 +256,7 @@ mod tests {
         assert!(out.contains("cosign"));
         assert!(out.contains("ci-init"));
         assert!(out.contains("trace-viz"));
+        assert!(out.contains("quant-audit"));
     }
 
     #[test]
