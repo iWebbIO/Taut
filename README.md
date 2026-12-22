@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing 38 subcommands: `init`, `migrate`, `fmt`, `check`, `compile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `schema-audit`, `policy-matrix`, `release-check`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `run`, `sim`, `test`, `replay`, `trace-stats`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing 41 subcommands: `init`, `migrate`, `fmt`, `check`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `verify`, `doctor`, `compat`, `catalog`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `schema-audit`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `run`, `sim`, `test`, `replay`, `trace-stats`, and `bench` |
 
 ## Quickstart
 
@@ -56,7 +56,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 1.3.0
+  --version 1.4.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
@@ -241,6 +241,22 @@ cargo run -p taut-cli -- tune-router /tmp/multi-skill.taut \
 cargo run -p taut-cli -- policy-matrix /tmp/multi-skill.taut \
   --format markdown \
   -o /tmp/policy-matrix.md
+```
+
+Reconstruct canonical `.taut.toml` manifests from a compiled bundle (`taut decompile`), detect per-node capability or side-effect escalations across bundle versions (`taut policy-diff`), and emit a SARIF 2.1.0 static analysis report for GitHub Code Scanning (`taut sarif`):
+
+```bash
+cargo run -p taut-cli -- decompile /tmp/multi-skill.taut \
+  -o /tmp/decompiled-skills \
+  --json
+
+cargo run -p taut-cli -- policy-diff /tmp/v1.taut /tmp/v2.taut \
+  --fail-on-escalation \
+  --json
+
+cargo run -p taut-cli -- sarif /tmp/multi-skill.taut \
+  -o /tmp/taut-results.sarif \
+  --strict
 ```
 
 Benchmark local `int8` routing latency (p50/p99) and token-footprint reduction across 12 compiled skills:
