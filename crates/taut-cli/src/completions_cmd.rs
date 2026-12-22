@@ -287,6 +287,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
             "--json",
         ],
     },
+    CommandSpec {
+        name: "ci-init",
+        summary: "Generate deterministic GitHub Actions or GitLab CI bundle-verification workflows",
+        flags: &["--provider", "--manifests", "--bundle", "--baseline", "-o", "--out", "--force"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -512,7 +517,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 43);
+        assert_eq!(COMMAND_REGISTRY.len(), 44);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

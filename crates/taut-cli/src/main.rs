@@ -6,6 +6,7 @@ mod bench_cmd;
 mod budget_gate_cmd;
 mod catalog_cmd;
 mod check_cmd;
+mod ci_init_cmd;
 mod commands;
 mod compat_cmd;
 mod completions_cmd;
@@ -100,6 +101,7 @@ COMMANDS:
     sarif          Run static graph, schema, and budget checks and emit a SARIF 2.1.0 JSON report
     fuzz-route     Stress-test local routing stability under deterministic query perturbations
     cosign         Verify multi-signer HMAC-SHA256 signature quorums and key-rotation policies
+    ci-init        Generate deterministic GitHub Actions or GitLab CI bundle-verification workflows
 
 OPTIONS:
     -h, --help       Print help information
@@ -175,6 +177,7 @@ where
         "sarif" => sarif_cmd::cmd_sarif(rest),
         "fuzz-route" => fuzz_route_cmd::cmd_fuzz_route(rest),
         "cosign" => cosign_cmd::cmd_cosign(rest),
+        "ci-init" => ci_init_cmd::cmd_ci_init(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -245,6 +248,7 @@ mod tests {
         assert!(out.contains("sarif"));
         assert!(out.contains("fuzz-route"));
         assert!(out.contains("cosign"));
+        assert!(out.contains("ci-init"));
     }
 
     #[test]
