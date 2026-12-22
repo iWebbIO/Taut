@@ -3,6 +3,7 @@
 
 mod audit_routing_cmd;
 mod bench_cmd;
+mod budget_gate_cmd;
 mod catalog_cmd;
 mod check_cmd;
 mod commands;
@@ -76,6 +77,7 @@ COMMANDS:
     completions    Generate deterministic bash/zsh/fish shell completions or Markdown CLI reference
     sbom           Export deterministic SPDX/CycloneDX/JSON SBOM and capability inventory for a .taut bundle
     conflict-check Scan multiple .taut bundles for cross-bundle routing, skill, and tool conflicts
+    budget-gate    Gate candidate .taut bundles against baseline token, byte, and routing latency budgets
 
 OPTIONS:
     -h, --help       Print help information
@@ -139,6 +141,7 @@ where
         "completions" => completions_cmd::cmd_completions(rest),
         "sbom" => sbom_cmd::cmd_sbom(rest),
         "conflict-check" => conflict_check_cmd::cmd_conflict_check(rest),
+        "budget-gate" => budget_gate_cmd::cmd_budget_gate(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -197,6 +200,7 @@ mod tests {
         assert!(out.contains("completions"));
         assert!(out.contains("sbom"));
         assert!(out.contains("conflict-check"));
+        assert!(out.contains("budget-gate"));
     }
 
     #[test]

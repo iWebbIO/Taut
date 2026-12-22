@@ -219,6 +219,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Scan multiple .taut bundles for cross-bundle routing, skill, and tool conflicts",
         flags: &["--threshold", "--allow-tool-overlap", "--json"],
     },
+    CommandSpec {
+        name: "budget-gate",
+        summary: "Gate candidate .taut bundles against baseline token, byte, and routing latency budgets",
+        flags: &["--max-token-delta", "--max-total-token-delta", "--max-byte-delta", "--max-p99-us", "--max-p99-delta-us", "--iterations", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -444,7 +449,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 31);
+        assert_eq!(COMMAND_REGISTRY.len(), 32);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
