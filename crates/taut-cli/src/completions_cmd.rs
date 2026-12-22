@@ -234,6 +234,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Aggregate NDJSON execution traces into pruning savings, escape-rate, and tool reports",
         flags: &["--bundle", "--format", "--json", "-o", "--out"],
     },
+    CommandSpec {
+        name: "test",
+        summary: "Run a declarative JSONL smoke-test suite against a .taut bundle with CI exit codes",
+        flags: &["-s", "--suite", "--deny-side-effect", "--allow-tool", "--ambiguity-margin", "--max-retries", "--max-steps", "--fail-fast", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -459,7 +464,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 34);
+        assert_eq!(COMMAND_REGISTRY.len(), 35);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
