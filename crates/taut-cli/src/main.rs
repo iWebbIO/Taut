@@ -30,6 +30,7 @@ mod runtime_cmd;
 mod sbom_cmd;
 mod sign_cmd;
 mod sim_cmd;
+mod trace_stats_cmd;
 mod verify_cmd;
 
 use std::env;
@@ -80,6 +81,7 @@ COMMANDS:
     conflict-check Scan multiple .taut bundles for cross-bundle routing, skill, and tool conflicts
     budget-gate    Gate candidate .taut bundles against baseline token, byte, and routing latency budgets
     graph-check    Verify state-graph reachability, termination, cycles, max depth, and register dataflow
+    trace-stats    Aggregate NDJSON execution traces into pruning savings, escape-rate, and tool reports
 
 OPTIONS:
     -h, --help       Print help information
@@ -145,6 +147,7 @@ where
         "conflict-check" => conflict_check_cmd::cmd_conflict_check(rest),
         "budget-gate" => budget_gate_cmd::cmd_budget_gate(rest),
         "graph-check" => graph_check_cmd::cmd_graph_check(rest),
+        "trace-stats" => trace_stats_cmd::cmd_trace_stats(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -205,6 +208,7 @@ mod tests {
         assert!(out.contains("conflict-check"));
         assert!(out.contains("budget-gate"));
         assert!(out.contains("graph-check"));
+        assert!(out.contains("trace-stats"));
     }
 
     #[test]

@@ -229,6 +229,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Verify state-graph reachability, termination, cycles, max depth, and register dataflow",
         flags: &["--max-depth", "--forbid-cycles", "--strict", "--json"],
     },
+    CommandSpec {
+        name: "trace-stats",
+        summary: "Aggregate NDJSON execution traces into pruning savings, escape-rate, and tool reports",
+        flags: &["--bundle", "--format", "--json", "-o", "--out"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -454,7 +459,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 33);
+        assert_eq!(COMMAND_REGISTRY.len(), 34);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
