@@ -292,6 +292,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Generate deterministic GitHub Actions or GitLab CI bundle-verification workflows",
         flags: &["--provider", "--manifests", "--bundle", "--baseline", "-o", "--out", "--force"],
     },
+    CommandSpec {
+        name: "trace-viz",
+        summary: "Render per-turn context budgets, pruned savings, and transitions from an NDJSON trace",
+        flags: &["--format", "-o", "--out"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -517,7 +522,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 44);
+        assert_eq!(COMMAND_REGISTRY.len(), 45);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

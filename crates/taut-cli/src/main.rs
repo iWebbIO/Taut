@@ -40,6 +40,7 @@ mod sign_cmd;
 mod sim_cmd;
 mod test_cmd;
 mod trace_stats_cmd;
+mod trace_viz_cmd;
 mod tune_router_cmd;
 mod verify_cmd;
 
@@ -102,6 +103,7 @@ COMMANDS:
     fuzz-route     Stress-test local routing stability under deterministic query perturbations
     cosign         Verify multi-signer HMAC-SHA256 signature quorums and key-rotation policies
     ci-init        Generate deterministic GitHub Actions or GitLab CI bundle-verification workflows
+    trace-viz      Render per-turn context budgets, pruned savings, and transitions from an NDJSON trace
 
 OPTIONS:
     -h, --help       Print help information
@@ -178,6 +180,7 @@ where
         "fuzz-route" => fuzz_route_cmd::cmd_fuzz_route(rest),
         "cosign" => cosign_cmd::cmd_cosign(rest),
         "ci-init" => ci_init_cmd::cmd_ci_init(rest),
+        "trace-viz" => trace_viz_cmd::cmd_trace_viz(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -249,6 +252,7 @@ mod tests {
         assert!(out.contains("fuzz-route"));
         assert!(out.contains("cosign"));
         assert!(out.contains("ci-init"));
+        assert!(out.contains("trace-viz"));
     }
 
     #[test]
