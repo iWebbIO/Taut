@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing 56 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `lint-triggers`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `attest-verify`, `doctor`, `compat`, `catalog`, `registry-index`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `graph-viz`, `size-report`, `schema-audit`, `quant-audit`, `shard-audit`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `changelog`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `snapshot`, `run`, `sim`, `test`, `replay`, `trace-stats`, `trace-viz`, `trace-assert`, `trace-diff`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing 59 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `lint-triggers`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `attest-verify`, `doctor`, `compat`, `upgrade-check`, `catalog`, `registry-index`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `graph-viz`, `size-report`, `schema-audit`, `quant-audit`, `shard-audit`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `scorecard`, `changelog`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `coverage`, `snapshot`, `run`, `sim`, `test`, `replay`, `trace-stats`, `trace-viz`, `trace-assert`, `trace-diff`, and `bench` |
 
 ## Quickstart
 
@@ -56,7 +56,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 1.9.0
+  --version 2.0.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
@@ -365,6 +365,23 @@ cargo run -p taut-cli -- snapshot dist/workspace-ops.taut \
   --corpus /tmp/corpus.toml \
   --snapshot tests/golden.snap.json \
   --update
+```
+
+Verify drop-in upgrade safety (`taut upgrade-check`), measure per-node routing coverage (`taut coverage`), and compute a weighted 0–100 executive health grade (`taut scorecard`):
+
+```bash
+cargo run -p taut-cli -- upgrade-check dist/ops-v1.taut dist/ops-v2.taut \
+  --max-size-growth-pct 25.0 \
+  --json
+
+cargo run -p taut-cli -- coverage dist/workspace-ops.taut \
+  --corpus /tmp/corpus.toml \
+  --min-node-coverage 1.0 \
+  --json
+
+cargo run -p taut-cli -- scorecard dist/workspace-ops.taut \
+  --min-score 90 \
+  --json
 ```
 
 Benchmark local `int8` routing latency (p50/p99) and token-footprint reduction across 12 compiled skills:

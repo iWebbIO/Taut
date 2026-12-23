@@ -190,3 +190,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M24.1 — Bundle Drop-In Upgrade Verifier (`taut upgrade-check`)**: Add a zero-dependency CLI command (`taut upgrade-check <OLD.taut> <NEW.taut> [--allow-removed-tools] [--max-size-growth-pct F] [--json]`) that verifies a new bundle release is a safe drop-in upgrade over a previous version (checking tool contract preservation, entry reachability, and bounded byte growth).
 - [x] **M24.2 — Routing Coverage & Dead-Trigger Detector (`taut coverage`)**: Add a zero-dependency CLI command (`taut coverage <BUNDLE.taut> --corpus <CORPUS> [--min-node-coverage F] [--json]`) that runs a query corpus through the local quantized router and reports per-node hit counts, uncovered graph nodes, and dead triggers.
 - [x] **M24.3 — Deterministic Bundle Health Scorecard (`taut scorecard`)**: Add a zero-dependency single-command executive scorecard (`taut scorecard <BUNDLE.taut> [--min-score N] [--json]`) aggregating integrity, zero-idle compliance, token efficiency, graph hygiene, schema strictness, and quantization quality into a weighted 0–100 score.
+
+---
+
+## Phase 25: v2.1 Register Flow Auditing, Fleet Reporting & Content Fingerprinting
+
+- [ ] **M25.1 — Deterministic Register Flow & Data-Dependency Auditor (`taut register-audit`)**: Add a zero-dependency CLI command (`taut register-audit <BUNDLE.taut> [--strict] [--json]`) that traces `register_reads` and `register_writes` across the state-machine DAG to detect read-before-write hazards and dead/unread register writes.
+- [ ] **M25.2 — Multi-Bundle Fleet Matrix Summary (`taut fleet-report`)**: Add a zero-dependency CLI command (`taut fleet-report <DIR_OR_BUNDLES...> [--min-score N] [--json]`) that scans a directory or list of `.taut` bundles and produces a comparative fleet health, size, tool-count, and zero-idle compliance matrix.
+- [ ] **M25.3 — Deterministic Bundle Section Fingerprinter (`taut fingerprint`)**: Add a zero-dependency CLI command (`taut fingerprint <BUNDLE.taut>... [--json]`) that computes content-addressed section fingerprints (metadata, shards, tools, vectors, graph) to identify unchanged or duplicated sections across bundle versions.
