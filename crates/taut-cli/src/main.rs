@@ -21,6 +21,7 @@ mod doctor_cmd;
 mod dump_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
+mod fingerprint_cmd;
 mod fleet_report_cmd;
 mod fmt_cmd;
 mod fuzz_route_cmd;
@@ -136,6 +137,7 @@ COMMANDS:
     scorecard      Compute a weighted 0-100 executive health scorecard for a .taut bundle
     register-audit Audit register reads/writes across the state-machine DAG for dataflow hazards
     fleet-report   Scan a directory or list of .taut bundles for fleet health and budgets
+    fingerprint    Compute content-addressed section SHA-256 fingerprints across .taut bundles
 
 OPTIONS:
     -h, --help       Print help information
@@ -229,6 +231,7 @@ where
         "scorecard" => scorecard_cmd::cmd_scorecard(rest),
         "register-audit" => register_audit_cmd::cmd_register_audit(rest),
         "fleet-report" => fleet_report_cmd::cmd_fleet_report(rest),
+        "fingerprint" => fingerprint_cmd::cmd_fingerprint(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -317,6 +320,7 @@ mod tests {
         assert!(out.contains("scorecard"));
         assert!(out.contains("register-audit"));
         assert!(out.contains("fleet-report"));
+        assert!(out.contains("fingerprint"));
     }
 
     #[test]

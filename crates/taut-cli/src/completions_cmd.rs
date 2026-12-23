@@ -391,6 +391,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Scan a directory or list of .taut bundles for fleet health and budgets",
         flags: &["--max-bytes", "--max-shard-tokens", "--json"],
     },
+    CommandSpec {
+        name: "fingerprint",
+        summary: "Compute content-addressed section SHA-256 fingerprints across .taut bundles",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -616,7 +621,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 61);
+        assert_eq!(COMMAND_REGISTRY.len(), 62);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
