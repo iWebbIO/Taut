@@ -24,6 +24,7 @@ mod fmt_cmd;
 mod fuzz_route_cmd;
 mod gen_corpus_cmd;
 mod graph_check_cmd;
+mod graph_viz_cmd;
 mod init_cmd;
 mod lint_triggers_cmd;
 mod lock_cmd;
@@ -122,6 +123,7 @@ COMMANDS:
     lint-triggers  Lint source manifests for sparse, stop-word-heavy, or colliding triggers
     attest-verify  Cross-verify a .taut bundle against lockfile, registry index, and SBOM digests
     size-report    Break down a .taut bundle byte footprint by section and enforce size budgets
+    graph-viz      Render compiled state-machine DAG topology as Mermaid or Graphviz DOT
 
 OPTIONS:
     -h, --help       Print help information
@@ -208,6 +210,7 @@ where
         "lint-triggers" => lint_triggers_cmd::cmd_lint_triggers(rest),
         "attest-verify" => attest_verify_cmd::cmd_attest_verify(rest),
         "size-report" => size_report_cmd::cmd_size_report(rest),
+        "graph-viz" => graph_viz_cmd::cmd_graph_viz(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -289,6 +292,7 @@ mod tests {
         assert!(out.contains("lint-triggers"));
         assert!(out.contains("attest-verify"));
         assert!(out.contains("size-report"));
+        assert!(out.contains("graph-viz"));
     }
 
     #[test]

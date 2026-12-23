@@ -356,6 +356,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Break down a .taut bundle byte footprint by section and enforce size budgets",
         flags: &["--budget-bytes", "--top", "--json"],
     },
+    CommandSpec {
+        name: "graph-viz",
+        summary: "Render compiled state-machine DAG topology as Mermaid or Graphviz DOT",
+        flags: &["--format", "-o", "--out"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -581,7 +586,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 54);
+        assert_eq!(COMMAND_REGISTRY.len(), 55);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
