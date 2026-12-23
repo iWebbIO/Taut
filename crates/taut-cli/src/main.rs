@@ -14,6 +14,7 @@ mod compat_cmd;
 mod completions_cmd;
 mod conflict_check_cmd;
 mod cosign_cmd;
+mod coverage_cmd;
 mod decompile_cmd;
 mod diff_cmd;
 mod doctor_cmd;
@@ -128,6 +129,7 @@ COMMANDS:
     graph-viz      Render compiled state-machine DAG topology as Mermaid or Graphviz DOT
     snapshot       Record or verify golden routing targets and shard token counts over a corpus
     upgrade-check  Verify drop-in upgrade safety between an old and new .taut bundle
+    coverage       Measure per-node routing coverage and dead triggers over a query corpus
 
 OPTIONS:
     -h, --help       Print help information
@@ -217,6 +219,7 @@ where
         "graph-viz" => graph_viz_cmd::cmd_graph_viz(rest),
         "snapshot" => snapshot_cmd::cmd_snapshot(rest),
         "upgrade-check" => upgrade_check_cmd::cmd_upgrade_check(rest),
+        "coverage" => coverage_cmd::cmd_coverage(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -301,6 +304,7 @@ mod tests {
         assert!(out.contains("graph-viz"));
         assert!(out.contains("snapshot"));
         assert!(out.contains("upgrade-check"));
+        assert!(out.contains("coverage"));
     }
 
     #[test]

@@ -371,6 +371,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Verify drop-in upgrade safety between an old and new .taut bundle",
         flags: &["--allow-removed-tools", "--max-size-growth-pct", "--json"],
     },
+    CommandSpec {
+        name: "coverage",
+        summary: "Measure per-node routing coverage and dead triggers over a query corpus",
+        flags: &["--corpus", "--min-node-coverage", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -596,7 +601,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 57);
+        assert_eq!(COMMAND_REGISTRY.len(), 58);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
