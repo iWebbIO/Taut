@@ -158,3 +158,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M20.1 — Runtime Context-Budget & Pruning Visualizer (`taut trace-viz`)**: Add a zero-dependency CLI command (`taut trace-viz <TRACE.ndjson> [--format ascii|mermaid|html] [-o <FILE>]`) that renders per-turn active shard tokens, pruned tool-output savings, register mutations, and escape-hatch transitions from an exported `ExecutionTrace`.
 - [x] **M20.2 — Bundle Footprint & Quantization Sensitivity Analyzer (`taut quant-audit`)**: Add a zero-token offline analyzer (`taut quant-audit <BUNDLE.taut> --corpus <FILE> [--dims 64,128,256] [--json]`) that measures `int8` quantization SNR, cosine-similarity drift vs. unquantized reference vectors, and size-vs-accuracy trade-offs across candidate vector dimensions.
 - [x] **M20.3 — Multi-Bundle Registry Index & Integrity Manifest (`taut registry-index`)**: Add a zero-dependency CLI command (`taut registry-index <DIR> [-o <INDEX.json>] [--verify <INDEX.json>] [--strict]`) that builds or verifies a deterministic static registry index mapping bundle names, versions, SHA-256/CRC32 digests, skill counts, and side-effect ceilings for air-gapped distribution.
+
+---
+
+## Phase 21: v1.7 Release Changelogs, Shard Audits & Trace SLA Assertions
+
+- [ ] **M21.1 — Deterministic Bundle Changelog Generator (`taut changelog`)**: Add a zero-dependency CLI command (`taut changelog <OLD.taut> <NEW.taut> [--format markdown|json] [--fail-on-breaking] [-o <FILE>]`) that emits structured release notes summarizing added/removed/modified nodes, tools, side-effect escalations, and byte/token budget deltas.
+- [ ] **M21.2 — Shard Token-Efficiency & Redundancy Analyzer (`taut shard-audit`)**: Add a zero-token static analyzer (`taut shard-audit <BUNDLE.taut> [--max-dup-ratio FLOAT] [--max-shard-tokens N] [--json]`) that detects near-duplicate shard wording, boilerplate bloat, unused register placeholders, and oversized prompt shards with concrete trim recommendations.
+- [ ] **M21.3 — Trace Invariant Assertion Gate (`taut trace-assert`)**: Add a zero-dependency CI assertion runner (`taut trace-assert <TRACE.ndjson> [--max-prompt-tokens N] [--max-steps N] [--forbid-escape] [--forbid-policy-block] [--require-completed] [--json]`) that validates runtime execution traces against strict operational and token-budget SLAs.

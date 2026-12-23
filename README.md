@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing 44 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `doctor`, `compat`, `catalog`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `schema-audit`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `run`, `sim`, `test`, `replay`, `trace-stats`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing 47 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `doctor`, `compat`, `catalog`, `registry-index`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `schema-audit`, `quant-audit`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `run`, `sim`, `test`, `replay`, `trace-stats`, `trace-viz`, and `bench` |
 
 ## Quickstart
 
@@ -56,7 +56,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 1.5.0
+  --version 1.6.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
@@ -282,6 +282,27 @@ cargo run -p taut-cli -- ci-init \
   --bundle dist/workspace-ops.taut \
   --baseline releases/v1.taut \
   -o .github/workflows/taut.yml
+```
+
+Visualize per-turn token budgets and pruning savings (`taut trace-viz`), audit `int8` quantization SNR and dimension footprints (`taut quant-audit`), and build or verify air-gapped static registry indices (`taut registry-index`):
+
+```bash
+cargo run -p taut-cli -- trace-viz /tmp/trace.ndjson \
+  --format html \
+  -o /tmp/trace.html
+
+cargo run -p taut-cli -- quant-audit /tmp/multi-skill.taut \
+  --corpus /tmp/routing_eval.tsv \
+  --dims 64,128,256 \
+  --max-drift 0.10 \
+  --json
+
+cargo run -p taut-cli -- registry-index ./dist \
+  -o ./dist/index.json \
+  --strict
+cargo run -p taut-cli -- registry-index ./dist \
+  --verify ./dist/index.json \
+  --strict
 ```
 
 Benchmark local `int8` routing latency (p50/p99) and token-footprint reduction across 12 compiled skills:
