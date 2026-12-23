@@ -43,6 +43,7 @@ mod runtime_cmd;
 mod sarif_cmd;
 mod sbom_cmd;
 mod schema_audit_cmd;
+mod scorecard_cmd;
 mod shard_audit_cmd;
 mod sign_cmd;
 mod sim_cmd;
@@ -130,6 +131,7 @@ COMMANDS:
     snapshot       Record or verify golden routing targets and shard token counts over a corpus
     upgrade-check  Verify drop-in upgrade safety between an old and new .taut bundle
     coverage       Measure per-node routing coverage and dead triggers over a query corpus
+    scorecard      Compute a weighted 0-100 executive health scorecard for a .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -220,6 +222,7 @@ where
         "snapshot" => snapshot_cmd::cmd_snapshot(rest),
         "upgrade-check" => upgrade_check_cmd::cmd_upgrade_check(rest),
         "coverage" => coverage_cmd::cmd_coverage(rest),
+        "scorecard" => scorecard_cmd::cmd_scorecard(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -305,6 +308,7 @@ mod tests {
         assert!(out.contains("snapshot"));
         assert!(out.contains("upgrade-check"));
         assert!(out.contains("coverage"));
+        assert!(out.contains("scorecard"));
     }
 
     #[test]

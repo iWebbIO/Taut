@@ -376,6 +376,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Measure per-node routing coverage and dead triggers over a query corpus",
         flags: &["--corpus", "--min-node-coverage", "--json"],
     },
+    CommandSpec {
+        name: "scorecard",
+        summary: "Compute a weighted 0-100 executive health scorecard for a .taut bundle",
+        flags: &["--min-score", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -601,7 +606,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 58);
+        assert_eq!(COMMAND_REGISTRY.len(), 59);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
