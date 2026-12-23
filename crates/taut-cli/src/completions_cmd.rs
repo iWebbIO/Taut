@@ -386,6 +386,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Audit register reads/writes across the state-machine DAG for dataflow hazards",
         flags: &["--strict", "--json"],
     },
+    CommandSpec {
+        name: "fleet-report",
+        summary: "Scan a directory or list of .taut bundles for fleet health and budgets",
+        flags: &["--max-bytes", "--max-shard-tokens", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -611,7 +616,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 60);
+        assert_eq!(COMMAND_REGISTRY.len(), 61);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

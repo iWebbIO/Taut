@@ -21,6 +21,7 @@ mod doctor_cmd;
 mod dump_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
+mod fleet_report_cmd;
 mod fmt_cmd;
 mod fuzz_route_cmd;
 mod gen_corpus_cmd;
@@ -134,6 +135,7 @@ COMMANDS:
     coverage       Measure per-node routing coverage and dead triggers over a query corpus
     scorecard      Compute a weighted 0-100 executive health scorecard for a .taut bundle
     register-audit Audit register reads/writes across the state-machine DAG for dataflow hazards
+    fleet-report   Scan a directory or list of .taut bundles for fleet health and budgets
 
 OPTIONS:
     -h, --help       Print help information
@@ -226,6 +228,7 @@ where
         "coverage" => coverage_cmd::cmd_coverage(rest),
         "scorecard" => scorecard_cmd::cmd_scorecard(rest),
         "register-audit" => register_audit_cmd::cmd_register_audit(rest),
+        "fleet-report" => fleet_report_cmd::cmd_fleet_report(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -313,6 +316,7 @@ mod tests {
         assert!(out.contains("coverage"));
         assert!(out.contains("scorecard"));
         assert!(out.contains("register-audit"));
+        assert!(out.contains("fleet-report"));
     }
 
     #[test]
