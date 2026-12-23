@@ -24,6 +24,7 @@ mod fuzz_route_cmd;
 mod gen_corpus_cmd;
 mod graph_check_cmd;
 mod init_cmd;
+mod lint_triggers_cmd;
 mod lock_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
@@ -116,6 +117,7 @@ COMMANDS:
     shard-audit    Analyze prompt shards for bloat, near-duplicates, and undeclared registers
     trace-assert   Validate runtime NDJSON execution traces against strict SLA and token gates
     trace-diff     Compare two NDJSON execution traces for route drift and token regressions
+    lint-triggers  Lint source manifests for sparse, stop-word-heavy, or colliding triggers
 
 OPTIONS:
     -h, --help       Print help information
@@ -199,6 +201,7 @@ where
         "shard-audit" => shard_audit_cmd::cmd_shard_audit(rest),
         "trace-assert" => trace_assert_cmd::cmd_trace_assert(rest),
         "trace-diff" => trace_diff_cmd::cmd_trace_diff(rest),
+        "lint-triggers" => lint_triggers_cmd::cmd_lint_triggers(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -277,6 +280,7 @@ mod tests {
         assert!(out.contains("shard-audit"));
         assert!(out.contains("trace-assert"));
         assert!(out.contains("trace-diff"));
+        assert!(out.contains("lint-triggers"));
     }
 
     #[test]
