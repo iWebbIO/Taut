@@ -195,6 +195,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 25: v2.1 Register Flow Auditing, Fleet Reporting & Content Fingerprinting
 
-- [ ] **M25.1 — Deterministic Register Flow & Data-Dependency Auditor (`taut register-audit`)**: Add a zero-dependency CLI command (`taut register-audit <BUNDLE.taut> [--strict] [--json]`) that traces `register_reads` and `register_writes` across the state-machine DAG to detect read-before-write hazards and dead/unread register writes.
+- [x] **M25.1 — Deterministic Register Flow & Data-Dependency Auditor (`taut register-audit`)**: Add a zero-dependency CLI command (`taut register-audit <BUNDLE.taut> [--strict] [--json]`) that traces `register_reads` and `register_writes` across the state-machine DAG to detect read-before-write hazards and dead/unread register writes.
 - [ ] **M25.2 — Multi-Bundle Fleet Matrix Summary (`taut fleet-report`)**: Add a zero-dependency CLI command (`taut fleet-report <DIR_OR_BUNDLES...> [--min-score N] [--json]`) that scans a directory or list of `.taut` bundles and produces a comparative fleet health, size, tool-count, and zero-idle compliance matrix.
 - [ ] **M25.3 — Deterministic Bundle Section Fingerprinter (`taut fingerprint`)**: Add a zero-dependency CLI command (`taut fingerprint <BUNDLE.taut>... [--json]`) that computes content-addressed section fingerprints (metadata, shards, tools, vectors, graph) to identify unchanged or duplicated sections across bundle versions.

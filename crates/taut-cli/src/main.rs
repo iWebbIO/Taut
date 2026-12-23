@@ -36,6 +36,7 @@ mod policy_diff_cmd;
 mod policy_matrix_cmd;
 mod profile_cmd;
 mod quant_audit_cmd;
+mod register_audit_cmd;
 mod registry_index_cmd;
 mod release_check_cmd;
 mod replay_cmd;
@@ -132,6 +133,7 @@ COMMANDS:
     upgrade-check  Verify drop-in upgrade safety between an old and new .taut bundle
     coverage       Measure per-node routing coverage and dead triggers over a query corpus
     scorecard      Compute a weighted 0-100 executive health scorecard for a .taut bundle
+    register-audit Audit register reads/writes across the state-machine DAG for dataflow hazards
 
 OPTIONS:
     -h, --help       Print help information
@@ -223,6 +225,7 @@ where
         "upgrade-check" => upgrade_check_cmd::cmd_upgrade_check(rest),
         "coverage" => coverage_cmd::cmd_coverage(rest),
         "scorecard" => scorecard_cmd::cmd_scorecard(rest),
+        "register-audit" => register_audit_cmd::cmd_register_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -309,6 +312,7 @@ mod tests {
         assert!(out.contains("upgrade-check"));
         assert!(out.contains("coverage"));
         assert!(out.contains("scorecard"));
+        assert!(out.contains("register-audit"));
     }
 
     #[test]
