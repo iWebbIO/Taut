@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing 50 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `doctor`, `compat`, `catalog`, `registry-index`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `schema-audit`, `quant-audit`, `shard-audit`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `changelog`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `run`, `sim`, `test`, `replay`, `trace-stats`, `trace-viz`, `trace-assert`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing 53 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `lint-triggers`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `attest-verify`, `doctor`, `compat`, `catalog`, `registry-index`, `sbom`, `conflict-check`, `budget-gate`, `graph-check`, `schema-audit`, `quant-audit`, `shard-audit`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `changelog`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `run`, `sim`, `test`, `replay`, `trace-stats`, `trace-viz`, `trace-assert`, `trace-diff`, and `bench` |
 
 ## Quickstart
 
@@ -56,7 +56,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 1.7.0
+  --version 1.8.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
@@ -324,6 +324,28 @@ cargo run -p taut-cli -- trace-assert /tmp/trace.ndjson \
   --max-steps 4 \
   --forbid-escape \
   --require-completed \
+  --json
+```
+
+Compare execution traces for regressions (`taut trace-diff`), lint manifest trigger quality before compilation (`taut lint-triggers`), and cross-verify bundle digests across lockfile, registry index, and SBOM artifacts (`taut attest-verify`):
+
+```bash
+cargo run -p taut-cli -- trace-diff /tmp/base.ndjson /tmp/candidate.ndjson \
+  --max-prompt-delta 20 \
+  --fail-on-route-drift \
+  --json
+
+cargo run -p taut-cli -- lint-triggers \
+  examples/multi-skill/incident_triage.taut.toml \
+  examples/multi-skill/billing_refund.taut.toml \
+  --min-triggers 1 \
+  --max-overlap 0.40 \
+  --strict
+
+cargo run -p taut-cli -- attest-verify dist/workspace-ops.taut \
+  --lock dist/workspace-ops.lock.toml \
+  --index dist/index.json \
+  --sbom dist/sbom.json \
   --json
 ```
 
