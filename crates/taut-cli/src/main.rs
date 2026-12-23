@@ -44,6 +44,7 @@ mod sign_cmd;
 mod sim_cmd;
 mod test_cmd;
 mod trace_assert_cmd;
+mod trace_diff_cmd;
 mod trace_stats_cmd;
 mod trace_viz_cmd;
 mod tune_router_cmd;
@@ -114,6 +115,7 @@ COMMANDS:
     changelog      Generate structured Markdown or JSON release notes between two .taut bundles
     shard-audit    Analyze prompt shards for bloat, near-duplicates, and undeclared registers
     trace-assert   Validate runtime NDJSON execution traces against strict SLA and token gates
+    trace-diff     Compare two NDJSON execution traces for route drift and token regressions
 
 OPTIONS:
     -h, --help       Print help information
@@ -196,6 +198,7 @@ where
         "changelog" => changelog_cmd::cmd_changelog(rest),
         "shard-audit" => shard_audit_cmd::cmd_shard_audit(rest),
         "trace-assert" => trace_assert_cmd::cmd_trace_assert(rest),
+        "trace-diff" => trace_diff_cmd::cmd_trace_diff(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -273,6 +276,7 @@ mod tests {
         assert!(out.contains("changelog"));
         assert!(out.contains("shard-audit"));
         assert!(out.contains("trace-assert"));
+        assert!(out.contains("trace-diff"));
     }
 
     #[test]

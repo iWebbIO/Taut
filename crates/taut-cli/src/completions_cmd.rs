@@ -331,6 +331,16 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
             "--json",
         ],
     },
+    CommandSpec {
+        name: "trace-diff",
+        summary: "Compare two NDJSON execution traces for route drift and token regressions",
+        flags: &[
+            "--max-prompt-delta",
+            "--fail-on-route-drift",
+            "--fail-on-new-escape",
+            "--json",
+        ],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -556,7 +566,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 50);
+        assert_eq!(COMMAND_REGISTRY.len(), 51);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
