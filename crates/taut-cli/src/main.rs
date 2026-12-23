@@ -44,6 +44,7 @@ mod schema_audit_cmd;
 mod shard_audit_cmd;
 mod sign_cmd;
 mod sim_cmd;
+mod size_report_cmd;
 mod test_cmd;
 mod trace_assert_cmd;
 mod trace_diff_cmd;
@@ -120,6 +121,7 @@ COMMANDS:
     trace-diff     Compare two NDJSON execution traces for route drift and token regressions
     lint-triggers  Lint source manifests for sparse, stop-word-heavy, or colliding triggers
     attest-verify  Cross-verify a .taut bundle against lockfile, registry index, and SBOM digests
+    size-report    Break down a .taut bundle byte footprint by section and enforce size budgets
 
 OPTIONS:
     -h, --help       Print help information
@@ -205,6 +207,7 @@ where
         "trace-diff" => trace_diff_cmd::cmd_trace_diff(rest),
         "lint-triggers" => lint_triggers_cmd::cmd_lint_triggers(rest),
         "attest-verify" => attest_verify_cmd::cmd_attest_verify(rest),
+        "size-report" => size_report_cmd::cmd_size_report(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -285,6 +288,7 @@ mod tests {
         assert!(out.contains("trace-diff"));
         assert!(out.contains("lint-triggers"));
         assert!(out.contains("attest-verify"));
+        assert!(out.contains("size-report"));
     }
 
     #[test]
