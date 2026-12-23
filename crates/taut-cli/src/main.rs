@@ -53,6 +53,7 @@ mod trace_diff_cmd;
 mod trace_stats_cmd;
 mod trace_viz_cmd;
 mod tune_router_cmd;
+mod upgrade_check_cmd;
 mod verify_cmd;
 
 use std::env;
@@ -126,6 +127,7 @@ COMMANDS:
     size-report    Break down a .taut bundle byte footprint by section and enforce size budgets
     graph-viz      Render compiled state-machine DAG topology as Mermaid or Graphviz DOT
     snapshot       Record or verify golden routing targets and shard token counts over a corpus
+    upgrade-check  Verify drop-in upgrade safety between an old and new .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -214,6 +216,7 @@ where
         "size-report" => size_report_cmd::cmd_size_report(rest),
         "graph-viz" => graph_viz_cmd::cmd_graph_viz(rest),
         "snapshot" => snapshot_cmd::cmd_snapshot(rest),
+        "upgrade-check" => upgrade_check_cmd::cmd_upgrade_check(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -297,6 +300,7 @@ mod tests {
         assert!(out.contains("size-report"));
         assert!(out.contains("graph-viz"));
         assert!(out.contains("snapshot"));
+        assert!(out.contains("upgrade-check"));
     }
 
     #[test]

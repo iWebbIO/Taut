@@ -366,6 +366,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Record or verify golden routing targets and shard token counts over a corpus",
         flags: &["--corpus", "--snapshot", "--update", "--json"],
     },
+    CommandSpec {
+        name: "upgrade-check",
+        summary: "Verify drop-in upgrade safety between an old and new .taut bundle",
+        flags: &["--allow-removed-tools", "--max-size-growth-pct", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -591,7 +596,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 56);
+        assert_eq!(COMMAND_REGISTRY.len(), 57);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
