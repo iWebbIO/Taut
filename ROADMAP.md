@@ -198,3 +198,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M25.1 — Deterministic Register Flow & Data-Dependency Auditor (`taut register-audit`)**: Add a zero-dependency CLI command (`taut register-audit <BUNDLE.taut> [--strict] [--json]`) that traces `register_reads` and `register_writes` across the state-machine DAG to detect read-before-write hazards and dead/unread register writes.
 - [x] **M25.2 — Multi-Bundle Fleet Matrix Summary (`taut fleet-report`)**: Add a zero-dependency CLI command (`taut fleet-report <DIR_OR_BUNDLES...> [--min-score N] [--json]`) that scans a directory or list of `.taut` bundles and produces a comparative fleet health, size, tool-count, and zero-idle compliance matrix.
 - [x] **M25.3 — Deterministic Bundle Section Fingerprinter (`taut fingerprint`)**: Add a zero-dependency CLI command (`taut fingerprint <BUNDLE.taut>... [--json]`) that computes content-addressed section fingerprints (metadata, shards, tools, vectors, graph) to identify unchanged or duplicated sections across bundle versions.
+
+---
+
+## Phase 26: v2.2 Escape-Policy Auditing, Blast-Radius Mapping & Spec Card Generation
+
+- [ ] **M26.1 — Deterministic Escape-Hatch & Retry Budget Auditor (`taut escape-audit`)**: Add a zero-dependency CLI command (`taut escape-audit <BUNDLE.taut> [--max-retries N] [--min-confidence F] [--json]`) that audits per-node `EscapePolicy` settings (`max_retries`, `min_confidence`, `action`) across the state-machine DAG.
+- [ ] **M26.2 — Deterministic Blast-Radius & Side-Effect Mapper (`taut blast-radius`)**: Add a zero-dependency CLI command (`taut blast-radius <BUNDLE.taut> [--max-irreversible N] [--json]`) that maps every graph node to its reachable `SideEffectClass` and enforces caps on irreversible external actions.
+- [ ] **M26.3 — Deterministic Bundle Markdown Spec Card Generator (`taut doc-gen`)**: Add a zero-dependency CLI command (`taut doc-gen <BUNDLE.taut> [-o <SPEC.md>]`) that generates a clean, self-contained Markdown documentation card (metadata, zero-idle proof, shard budgets, tool contracts, and state-machine transitions).
