@@ -46,6 +46,7 @@ mod shard_audit_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod size_report_cmd;
+mod snapshot_cmd;
 mod test_cmd;
 mod trace_assert_cmd;
 mod trace_diff_cmd;
@@ -124,6 +125,7 @@ COMMANDS:
     attest-verify  Cross-verify a .taut bundle against lockfile, registry index, and SBOM digests
     size-report    Break down a .taut bundle byte footprint by section and enforce size budgets
     graph-viz      Render compiled state-machine DAG topology as Mermaid or Graphviz DOT
+    snapshot       Record or verify golden routing targets and shard token counts over a corpus
 
 OPTIONS:
     -h, --help       Print help information
@@ -211,6 +213,7 @@ where
         "attest-verify" => attest_verify_cmd::cmd_attest_verify(rest),
         "size-report" => size_report_cmd::cmd_size_report(rest),
         "graph-viz" => graph_viz_cmd::cmd_graph_viz(rest),
+        "snapshot" => snapshot_cmd::cmd_snapshot(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -293,6 +296,7 @@ mod tests {
         assert!(out.contains("attest-verify"));
         assert!(out.contains("size-report"));
         assert!(out.contains("graph-viz"));
+        assert!(out.contains("snapshot"));
     }
 
     #[test]

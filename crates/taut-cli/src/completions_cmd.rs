@@ -361,6 +361,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Render compiled state-machine DAG topology as Mermaid or Graphviz DOT",
         flags: &["--format", "-o", "--out"],
     },
+    CommandSpec {
+        name: "snapshot",
+        summary: "Record or verify golden routing targets and shard token counts over a corpus",
+        flags: &["--corpus", "--snapshot", "--update", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -586,7 +591,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 55);
+        assert_eq!(COMMAND_REGISTRY.len(), 56);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
