@@ -43,6 +43,7 @@ mod shard_audit_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod test_cmd;
+mod trace_assert_cmd;
 mod trace_stats_cmd;
 mod trace_viz_cmd;
 mod tune_router_cmd;
@@ -112,6 +113,7 @@ COMMANDS:
     registry-index Build or verify a deterministic static registry index and digest manifest for a dir
     changelog      Generate structured Markdown or JSON release notes between two .taut bundles
     shard-audit    Analyze prompt shards for bloat, near-duplicates, and undeclared registers
+    trace-assert   Validate runtime NDJSON execution traces against strict SLA and token gates
 
 OPTIONS:
     -h, --help       Print help information
@@ -193,6 +195,7 @@ where
         "registry-index" => registry_index_cmd::cmd_registry_index(rest),
         "changelog" => changelog_cmd::cmd_changelog(rest),
         "shard-audit" => shard_audit_cmd::cmd_shard_audit(rest),
+        "trace-assert" => trace_assert_cmd::cmd_trace_assert(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -269,6 +272,7 @@ mod tests {
         assert!(out.contains("registry-index"));
         assert!(out.contains("changelog"));
         assert!(out.contains("shard-audit"));
+        assert!(out.contains("trace-assert"));
     }
 
     #[test]

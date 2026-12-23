@@ -317,6 +317,20 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Analyze prompt shards for bloat, near-duplicates, and undeclared registers",
         flags: &["--max-dup-ratio", "--max-shard-tokens", "--strict", "--json"],
     },
+    CommandSpec {
+        name: "trace-assert",
+        summary: "Validate runtime NDJSON execution traces against strict SLA and token gates",
+        flags: &[
+            "--max-prompt-tokens",
+            "--max-steps",
+            "--max-escalation-tokens",
+            "--min-pruning-saved",
+            "--forbid-escape",
+            "--forbid-policy-block",
+            "--require-completed",
+            "--json",
+        ],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -542,7 +556,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 49);
+        assert_eq!(COMMAND_REGISTRY.len(), 50);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
