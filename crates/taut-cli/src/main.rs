@@ -5,6 +5,7 @@ mod audit_routing_cmd;
 mod bench_cmd;
 mod budget_gate_cmd;
 mod catalog_cmd;
+mod changelog_cmd;
 mod check_cmd;
 mod ci_init_cmd;
 mod commands;
@@ -108,6 +109,7 @@ COMMANDS:
     trace-viz      Render per-turn context budgets, pruned savings, and transitions from an NDJSON trace
     quant-audit    Measure int8 quantization SNR, cosine drift, and footprint trade-offs across dims
     registry-index Build or verify a deterministic static registry index and digest manifest for a dir
+    changelog      Generate structured Markdown or JSON release notes between two .taut bundles
 
 OPTIONS:
     -h, --help       Print help information
@@ -187,6 +189,7 @@ where
         "trace-viz" => trace_viz_cmd::cmd_trace_viz(rest),
         "quant-audit" => quant_audit_cmd::cmd_quant_audit(rest),
         "registry-index" => registry_index_cmd::cmd_registry_index(rest),
+        "changelog" => changelog_cmd::cmd_changelog(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -261,6 +264,7 @@ mod tests {
         assert!(out.contains("trace-viz"));
         assert!(out.contains("quant-audit"));
         assert!(out.contains("registry-index"));
+        assert!(out.contains("changelog"));
     }
 
     #[test]

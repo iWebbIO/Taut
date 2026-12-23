@@ -307,6 +307,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Build or verify a deterministic static registry index and digest manifest for a dir",
         flags: &["-o", "--out", "--verify", "--strict"],
     },
+    CommandSpec {
+        name: "changelog",
+        summary: "Generate structured Markdown or JSON release notes between two .taut bundles",
+        flags: &["--format", "--json", "--fail-on-breaking", "-o", "--out"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -532,7 +537,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 47);
+        assert_eq!(COMMAND_REGISTRY.len(), 48);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
