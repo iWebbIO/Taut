@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
+mod attest_verify_cmd;
 mod audit_routing_cmd;
 mod bench_cmd;
 mod budget_gate_cmd;
@@ -118,6 +119,7 @@ COMMANDS:
     trace-assert   Validate runtime NDJSON execution traces against strict SLA and token gates
     trace-diff     Compare two NDJSON execution traces for route drift and token regressions
     lint-triggers  Lint source manifests for sparse, stop-word-heavy, or colliding triggers
+    attest-verify  Cross-verify a .taut bundle against lockfile, registry index, and SBOM digests
 
 OPTIONS:
     -h, --help       Print help information
@@ -202,6 +204,7 @@ where
         "trace-assert" => trace_assert_cmd::cmd_trace_assert(rest),
         "trace-diff" => trace_diff_cmd::cmd_trace_diff(rest),
         "lint-triggers" => lint_triggers_cmd::cmd_lint_triggers(rest),
+        "attest-verify" => attest_verify_cmd::cmd_attest_verify(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -281,6 +284,7 @@ mod tests {
         assert!(out.contains("trace-assert"));
         assert!(out.contains("trace-diff"));
         assert!(out.contains("lint-triggers"));
+        assert!(out.contains("attest-verify"));
     }
 
     #[test]
