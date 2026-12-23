@@ -19,6 +19,7 @@ mod decompile_cmd;
 mod diff_cmd;
 mod doctor_cmd;
 mod dump_cmd;
+mod escape_audit_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
 mod fingerprint_cmd;
@@ -138,6 +139,7 @@ COMMANDS:
     register-audit Audit register reads/writes across the state-machine DAG for dataflow hazards
     fleet-report   Scan a directory or list of .taut bundles for fleet health and budgets
     fingerprint    Compute content-addressed section SHA-256 fingerprints across .taut bundles
+    escape-audit   Audit per-node EscapePolicy retry budgets and confidence floors
 
 OPTIONS:
     -h, --help       Print help information
@@ -232,6 +234,7 @@ where
         "register-audit" => register_audit_cmd::cmd_register_audit(rest),
         "fleet-report" => fleet_report_cmd::cmd_fleet_report(rest),
         "fingerprint" => fingerprint_cmd::cmd_fingerprint(rest),
+        "escape-audit" => escape_audit_cmd::cmd_escape_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -321,6 +324,7 @@ mod tests {
         assert!(out.contains("register-audit"));
         assert!(out.contains("fleet-report"));
         assert!(out.contains("fingerprint"));
+        assert!(out.contains("escape-audit"));
     }
 
     #[test]

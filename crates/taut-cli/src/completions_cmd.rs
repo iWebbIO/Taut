@@ -396,6 +396,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Compute content-addressed section SHA-256 fingerprints across .taut bundles",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "escape-audit",
+        summary: "Audit per-node EscapePolicy retry budgets and confidence floors",
+        flags: &["--max-retries", "--min-confidence", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -621,7 +626,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 62);
+        assert_eq!(COMMAND_REGISTRY.len(), 63);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
