@@ -39,6 +39,7 @@ mod runtime_cmd;
 mod sarif_cmd;
 mod sbom_cmd;
 mod schema_audit_cmd;
+mod shard_audit_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod test_cmd;
@@ -110,6 +111,7 @@ COMMANDS:
     quant-audit    Measure int8 quantization SNR, cosine drift, and footprint trade-offs across dims
     registry-index Build or verify a deterministic static registry index and digest manifest for a dir
     changelog      Generate structured Markdown or JSON release notes between two .taut bundles
+    shard-audit    Analyze prompt shards for bloat, near-duplicates, and undeclared registers
 
 OPTIONS:
     -h, --help       Print help information
@@ -190,6 +192,7 @@ where
         "quant-audit" => quant_audit_cmd::cmd_quant_audit(rest),
         "registry-index" => registry_index_cmd::cmd_registry_index(rest),
         "changelog" => changelog_cmd::cmd_changelog(rest),
+        "shard-audit" => shard_audit_cmd::cmd_shard_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -265,6 +268,7 @@ mod tests {
         assert!(out.contains("quant-audit"));
         assert!(out.contains("registry-index"));
         assert!(out.contains("changelog"));
+        assert!(out.contains("shard-audit"));
     }
 
     #[test]

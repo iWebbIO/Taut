@@ -312,6 +312,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Generate structured Markdown or JSON release notes between two .taut bundles",
         flags: &["--format", "--json", "--fail-on-breaking", "-o", "--out"],
     },
+    CommandSpec {
+        name: "shard-audit",
+        summary: "Analyze prompt shards for bloat, near-duplicates, and undeclared registers",
+        flags: &["--max-dup-ratio", "--max-shard-tokens", "--strict", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -537,7 +542,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 48);
+        assert_eq!(COMMAND_REGISTRY.len(), 49);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
