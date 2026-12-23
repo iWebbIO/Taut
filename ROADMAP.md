@@ -182,3 +182,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M23.1 — Section-Level Bundle Size Forensics (`taut size-report`)**: Add a zero-dependency CLI command (`taut size-report <BUNDLE.taut> [--budget-bytes N] [--top N] [--json]`) that breaks down a compiled `.taut` bundle's exact byte footprint by section, ranks the heaviest shards and tools, and enforces an optional `--budget-bytes` ceiling.
 - [x] **M23.2 — Deterministic Graph Topology Exporter (`taut graph-viz`)**: Add a zero-dependency CLI command (`taut graph-viz <BUNDLE.taut> [--format mermaid|dot] [-o <FILE>]`) that renders the compiled state-machine DAG (nodes, shard token counts, allowed tools, register reads/writes, and transitions) as a clean Mermaid flowchart or Graphviz DOT graph.
 - [x] **M23.3 — Golden Routing & Execution Snapshot Runner (`taut snapshot`)**: Add a zero-dependency golden snapshot CLI (`taut snapshot <BUNDLE.taut> --corpus <CORPUS.toml> [--update] [--snapshot <SNAP.json>] [--json]`) that records or verifies deterministic routing targets, confidence bands, and active prompt token counts across a query corpus to catch regressions in CI.
+
+---
+
+## Phase 24: v2.0 Upgrade Verification, Routing Coverage & Health Scorecards
+
+- [ ] **M24.1 — Bundle Drop-In Upgrade Verifier (`taut upgrade-check`)**: Add a zero-dependency CLI command (`taut upgrade-check <OLD.taut> <NEW.taut> [--allow-removed-tools] [--max-size-growth-pct F] [--json]`) that verifies a new bundle release is a safe drop-in upgrade over a previous version (checking tool contract preservation, entry reachability, and bounded byte growth).
+- [ ] **M24.2 — Routing Coverage & Dead-Trigger Detector (`taut coverage`)**: Add a zero-dependency CLI command (`taut coverage <BUNDLE.taut> --corpus <CORPUS> [--min-node-coverage F] [--json]`) that runs a query corpus through the local quantized router and reports per-node hit counts, uncovered graph nodes, and dead triggers.
+- [ ] **M24.3 — Deterministic Bundle Health Scorecard (`taut scorecard`)**: Add a zero-dependency single-command executive scorecard (`taut scorecard <BUNDLE.taut> [--min-score N] [--json]`) aggregating integrity, zero-idle compliance, token efficiency, graph hygiene, schema strictness, and quantization quality into a weighted 0–100 score.
