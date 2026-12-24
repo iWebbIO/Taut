@@ -37,6 +37,7 @@ mod graph_viz_cmd;
 mod init_cmd;
 mod lint_triggers_cmd;
 mod lock_cmd;
+mod matrix_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
 mod orphan_audit_cmd;
@@ -166,6 +167,7 @@ COMMANDS:
     badge          Export a self-contained SVG, Markdown, or Shields JSON health badge for a bundle
     orphan-audit   Detect unreachable graph nodes, unreferenced prompt shards, and orphan tools
     repro-check    Compare two compiled bundles byte-for-byte and section-by-section for reproducibility
+    matrix         Export a node-by-tool-by-shard incidence matrix in Markdown, CSV, or JSON
 
 OPTIONS:
     -h, --help       Print help information
@@ -274,6 +276,7 @@ where
         "badge" => badge_cmd::cmd_badge(rest),
         "orphan-audit" => orphan_audit_cmd::cmd_orphan_audit(rest),
         "repro-check" => repro_check_cmd::cmd_repro_check(rest),
+        "matrix" => matrix_cmd::cmd_matrix(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -377,6 +380,7 @@ mod tests {
         assert!(out.contains("badge"));
         assert!(out.contains("orphan-audit"));
         assert!(out.contains("repro-check"));
+        assert!(out.contains("matrix"));
     }
 
     #[test]

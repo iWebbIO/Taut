@@ -466,6 +466,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Compare two compiled bundles byte-for-byte and section-by-section for reproducibility",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "matrix",
+        summary: "Export a node-by-tool-by-shard incidence matrix in Markdown, CSV, or JSON",
+        flags: &["--format"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -691,7 +696,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 76);
+        assert_eq!(COMMAND_REGISTRY.len(), 77);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
