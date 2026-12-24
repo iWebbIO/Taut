@@ -238,3 +238,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M30.1 — Deterministic Node Reachability & Orphan Tool Auditor (`taut orphan-audit`)**: Add a zero-dependency CLI command (`taut orphan-audit <BUNDLE.taut> [--strict] [--json]`) that detects unreachable graph nodes, unreferenced prompt shards, and orphan tools never bound to any reachable node.
 - [x] **M30.2 — Deterministic Bundle Manifest Checksum & Reproducibility Verifier (`taut repro-check`)**: Add a zero-dependency CLI command (`taut repro-check <BUNDLE_A.taut> <BUNDLE_B.taut> [--json]`) that compares two independently compiled bundles byte-for-byte and section-by-section to verify deterministic, reproducible builds.
 - [x] **M30.3 — Deterministic Bundle Dependency & Graph Summary Table (`taut matrix`)**: Add a zero-dependency CLI command (`taut matrix <BUNDLE.taut> [--format markdown|csv|json]`) that emits a compact node-by-tool-by-shard incidence matrix documenting exact per-turn surface area for security and review sign-off.
+
+---
+
+## Phase 31: v2.7 Confidence Histograms, Side-Effect Risk Scoring & Secret Scanning
+
+- [ ] **M31.1 — Deterministic Routing Confidence Histogram (`taut confidence-hist`)**: Add a zero-dependency CLI command (`taut confidence-hist <BUNDLE.taut> [--bins N] [--json]`) that buckets `min_confidence` thresholds across all routing vectors into deterministic histogram bins and reports min/median/max thresholds.
+- [ ] **M31.2 — Deterministic Side-Effect Inventory & Risk Summary (`taut risk-report`)**: Add a zero-dependency CLI command (`taut risk-report <BUNDLE.taut> [--max-risk-score N] [--json]`) that weights attached tools by `SideEffectClass` to produce deterministic per-node and bundle-wide risk scores with an optional CI threshold gate.
+- [ ] **M31.3 — Deterministic Prompt Shard & Schema Secret Scanner (`taut secret-scan`)**: Add a zero-dependency CLI command (`taut secret-scan <BUNDLE.taut> [--json]`) that scans compiled prompt shards, tool schemas, and metadata for accidental hardcoded API keys, bearer tokens, private keys, or credential patterns before distribution.
