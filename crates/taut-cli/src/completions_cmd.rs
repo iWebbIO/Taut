@@ -476,6 +476,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Bucket routing vector min_confidence thresholds into deterministic histogram bins",
         flags: &["--bins", "--json"],
     },
+    CommandSpec {
+        name: "risk-report",
+        summary: "Score attached tools by SideEffectClass with optional CI risk threshold gating",
+        flags: &["--max-risk-score", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -701,7 +706,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 78);
+        assert_eq!(COMMAND_REGISTRY.len(), 79);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

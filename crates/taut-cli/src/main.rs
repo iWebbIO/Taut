@@ -54,6 +54,7 @@ mod release_check_cmd;
 mod release_notes_cmd;
 mod replay_cmd;
 mod repro_check_cmd;
+mod risk_report_cmd;
 mod runtime_cmd;
 mod sarif_cmd;
 mod sbom_cmd;
@@ -170,6 +171,7 @@ COMMANDS:
     repro-check    Compare two compiled bundles byte-for-byte and section-by-section for reproducibility
     matrix         Export a node-by-tool-by-shard incidence matrix in Markdown, CSV, or JSON
     confidence-hist Bucket routing vector min_confidence thresholds into deterministic histogram bins
+    risk-report    Score attached tools by SideEffectClass with optional CI risk threshold gating
 
 OPTIONS:
     -h, --help       Print help information
@@ -280,6 +282,7 @@ where
         "repro-check" => repro_check_cmd::cmd_repro_check(rest),
         "matrix" => matrix_cmd::cmd_matrix(rest),
         "confidence-hist" => confidence_hist_cmd::cmd_confidence_hist(rest),
+        "risk-report" => risk_report_cmd::cmd_risk_report(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -385,6 +388,7 @@ mod tests {
         assert!(out.contains("repro-check"));
         assert!(out.contains("matrix"));
         assert!(out.contains("confidence-hist"));
+        assert!(out.contains("risk-report"));
     }
 
     #[test]
