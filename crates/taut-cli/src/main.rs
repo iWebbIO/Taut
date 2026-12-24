@@ -35,6 +35,7 @@ mod fuzz_route_cmd;
 mod gen_corpus_cmd;
 mod graph_check_cmd;
 mod graph_viz_cmd;
+mod header_cmd;
 mod init_cmd;
 mod lint_triggers_cmd;
 mod lock_cmd;
@@ -174,6 +175,7 @@ COMMANDS:
     confidence-hist Bucket routing vector min_confidence thresholds into deterministic histogram bins
     risk-report    Score attached tools by SideEffectClass with optional CI risk threshold gating
     secret-scan    Scan compiled prompt shards, tool schemas, and metadata for accidental secrets
+    header         Inspect low-level binary header fields, section offsets, and CRC32 checksums
 
 OPTIONS:
     -h, --help       Print help information
@@ -286,6 +288,7 @@ where
         "confidence-hist" => confidence_hist_cmd::cmd_confidence_hist(rest),
         "risk-report" => risk_report_cmd::cmd_risk_report(rest),
         "secret-scan" => secret_scan_cmd::cmd_secret_scan(rest),
+        "header" => header_cmd::cmd_header(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -393,6 +396,7 @@ mod tests {
         assert!(out.contains("confidence-hist"));
         assert!(out.contains("risk-report"));
         assert!(out.contains("secret-scan"));
+        assert!(out.contains("header"));
     }
 
     #[test]

@@ -486,6 +486,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Scan compiled prompt shards, tool schemas, and metadata for accidental secrets",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "header",
+        summary: "Inspect low-level binary header fields, section offsets, and CRC32 checksums",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -711,7 +716,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 80);
+        assert_eq!(COMMAND_REGISTRY.len(), 81);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

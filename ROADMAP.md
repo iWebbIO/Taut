@@ -251,6 +251,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 32: v2.8 Low-Level Header Inspection, Skill Summaries & Compression Estimation
 
-- [ ] **M32.1 — Deterministic Binary Header & Section Directory Inspector (`taut header`)**: Add a zero-dependency CLI command (`taut header <BUNDLE.taut> [--json]`) that prints raw binary header fields (magic bytes, format version, section offsets and lengths, CRC32 checksum, total byte size, and `idle_context_tokens = 0`) for low-level format inspection.
+- [x] **M32.1 — Deterministic Binary Header & Section Directory Inspector (`taut header`)**: Add a zero-dependency CLI command (`taut header <BUNDLE.taut> [--json]`) that prints raw binary header fields (magic bytes, format version, section offsets and lengths, CRC32 checksum, total byte size, and `idle_context_tokens = 0`) for low-level format inspection.
 - [ ] **M32.2 — Deterministic Skill Inventory & Summary (`taut skills`)**: Add a zero-dependency CLI command (`taut skills <BUNDLE.taut> [--json]`) that lists every compiled skill alongside bundle-wide node, shard, tool, and vector statistics while proving `idle_context_tokens = 0`.
 - [ ] **M32.3 — Deterministic Bundle Compression Savings Estimator (`taut compress-est`)**: Add a zero-dependency CLI command (`taut compress-est <BUNDLE.taut> [--json]`) that estimates deterministic whitespace/token-repetition compression savings across prompt shards and tool schemas without adding external compression dependencies.
