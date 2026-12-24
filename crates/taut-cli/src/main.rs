@@ -13,6 +13,7 @@ mod ci_init_cmd;
 mod commands;
 mod compat_cmd;
 mod completions_cmd;
+mod compliance_gate_cmd;
 mod conflict_check_cmd;
 mod cosign_cmd;
 mod coverage_cmd;
@@ -154,6 +155,7 @@ COMMANDS:
     release-notes  Generate a deterministic Markdown release-notes diff between two .taut bundles
     tool-overlap   Detect shared tool names, schema mismatches, and side-effect divergences across bundles
     shard-dedup    Hash prompt shards across bundles to quantify duplicate bytes and dedup savings
+    compliance-gate Run single-pass enterprise compliance checks over zero-idle, tokens, retries, and irreversible tools
 
 OPTIONS:
     -h, --help       Print help information
@@ -256,6 +258,7 @@ where
         "release-notes" => release_notes_cmd::cmd_release_notes(rest),
         "tool-overlap" => tool_overlap_cmd::cmd_tool_overlap(rest),
         "shard-dedup" => shard_dedup_cmd::cmd_shard_dedup(rest),
+        "compliance-gate" => compliance_gate_cmd::cmd_compliance_gate(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -353,6 +356,7 @@ mod tests {
         assert!(out.contains("release-notes"));
         assert!(out.contains("tool-overlap"));
         assert!(out.contains("shard-dedup"));
+        assert!(out.contains("compliance-gate"));
     }
 
     #[test]

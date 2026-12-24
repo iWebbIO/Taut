@@ -436,6 +436,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Hash prompt shards across bundles to quantify duplicate bytes and dedup savings",
         flags: &["--min-bytes", "--json"],
     },
+    CommandSpec {
+        name: "compliance-gate",
+        summary: "Run single-pass enterprise compliance checks over zero-idle, tokens, retries, and irreversible tools",
+        flags: &["--forbid-irreversible", "--max-shard-tokens", "--max-retries", "--max-tools-per-node", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -661,7 +666,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 70);
+        assert_eq!(COMMAND_REGISTRY.len(), 71);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
