@@ -37,6 +37,7 @@ mod lock_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
 mod patch_cmd;
+mod perf_gate_cmd;
 mod policy_diff_cmd;
 mod policy_matrix_cmd;
 mod profile_cmd;
@@ -144,6 +145,7 @@ COMMANDS:
     escape-audit   Audit per-node EscapePolicy retry budgets and confidence floors
     blast-radius   Map per-node reachable side-effect classes and enforce irreversible caps
     doc-gen        Generate a deterministic Markdown spec card for a compiled .taut bundle
+    perf-gate      Benchmark local quantized routing latency and enforce size/p99 CI budgets
 
 OPTIONS:
     -h, --help       Print help information
@@ -241,6 +243,7 @@ where
         "escape-audit" => escape_audit_cmd::cmd_escape_audit(rest),
         "blast-radius" => blast_radius_cmd::cmd_blast_radius(rest),
         "doc-gen" => doc_gen_cmd::cmd_doc_gen(rest),
+        "perf-gate" => perf_gate_cmd::cmd_perf_gate(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -333,6 +336,7 @@ mod tests {
         assert!(out.contains("escape-audit"));
         assert!(out.contains("blast-radius"));
         assert!(out.contains("doc-gen"));
+        assert!(out.contains("perf-gate"));
     }
 
     #[test]

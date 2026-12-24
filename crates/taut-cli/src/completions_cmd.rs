@@ -411,6 +411,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Generate a deterministic Markdown spec card for a compiled .taut bundle",
         flags: &["-o", "--output"],
     },
+    CommandSpec {
+        name: "perf-gate",
+        summary: "Benchmark local quantized routing latency and enforce size/p99 CI budgets",
+        flags: &["--corpus", "--iterations", "--max-p99-us", "--max-bundle-kb", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -636,7 +641,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 65);
+        assert_eq!(COMMAND_REGISTRY.len(), 66);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
