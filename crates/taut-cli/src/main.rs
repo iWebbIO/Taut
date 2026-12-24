@@ -68,6 +68,7 @@ mod trace_stats_cmd;
 mod trace_viz_cmd;
 mod tune_router_cmd;
 mod upgrade_check_cmd;
+mod vector_audit_cmd;
 mod verify_cmd;
 
 use std::env;
@@ -156,6 +157,7 @@ COMMANDS:
     tool-overlap   Detect shared tool names, schema mismatches, and side-effect divergences across bundles
     shard-dedup    Hash prompt shards across bundles to quantify duplicate bytes and dedup savings
     compliance-gate Run single-pass enterprise compliance checks over zero-idle, tokens, retries, and irreversible tools
+    vector-audit   Audit quantized routing vectors for inter-node cosine separation margins
 
 OPTIONS:
     -h, --help       Print help information
@@ -259,6 +261,7 @@ where
         "tool-overlap" => tool_overlap_cmd::cmd_tool_overlap(rest),
         "shard-dedup" => shard_dedup_cmd::cmd_shard_dedup(rest),
         "compliance-gate" => compliance_gate_cmd::cmd_compliance_gate(rest),
+        "vector-audit" => vector_audit_cmd::cmd_vector_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -357,6 +360,7 @@ mod tests {
         assert!(out.contains("tool-overlap"));
         assert!(out.contains("shard-dedup"));
         assert!(out.contains("compliance-gate"));
+        assert!(out.contains("vector-audit"));
     }
 
     #[test]

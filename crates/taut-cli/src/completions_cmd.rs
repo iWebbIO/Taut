@@ -441,6 +441,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Run single-pass enterprise compliance checks over zero-idle, tokens, retries, and irreversible tools",
         flags: &["--forbid-irreversible", "--max-shard-tokens", "--max-retries", "--max-tools-per-node", "--json"],
     },
+    CommandSpec {
+        name: "vector-audit",
+        summary: "Audit quantized routing vectors for inter-node cosine separation margins",
+        flags: &["--min-separation", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -666,7 +671,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 71);
+        assert_eq!(COMMAND_REGISTRY.len(), 72);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
