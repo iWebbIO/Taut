@@ -206,3 +206,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M26.1 — Deterministic Escape-Hatch & Retry Budget Auditor (`taut escape-audit`)**: Add a zero-dependency CLI command (`taut escape-audit <BUNDLE.taut> [--max-retries N] [--min-confidence F] [--json]`) that audits per-node `EscapePolicy` settings (`max_retries`, `min_confidence`, `action`) across the state-machine DAG.
 - [x] **M26.2 — Deterministic Blast-Radius & Side-Effect Mapper (`taut blast-radius`)**: Add a zero-dependency CLI command (`taut blast-radius <BUNDLE.taut> [--max-irreversible N] [--json]`) that maps every graph node to its reachable `SideEffectClass` and enforces caps on irreversible external actions.
 - [x] **M26.3 — Deterministic Bundle Markdown Spec Card Generator (`taut doc-gen`)**: Add a zero-dependency CLI command (`taut doc-gen <BUNDLE.taut> [-o <SPEC.md>]`) that generates a clean, self-contained Markdown documentation card (metadata, zero-idle proof, shard budgets, tool contracts, and state-machine transitions).
+
+---
+
+## Phase 27: v2.3 Performance Gating, Transition Edge Auditing & Release Notes
+
+- [ ] **M27.1 — Deterministic Routing Latency & Footprint Gate (`taut perf-gate`)**: Add a zero-dependency CLI command (`taut perf-gate <BUNDLE.taut> --corpus <CORPUS> [--max-p99-us N] [--max-bundle-kb N] [--json]`) that benchmarks local quantized routing latency (p50/p95/p99 microseconds) over a query corpus and enforces strict CI performance and size budgets.
+- [ ] **M27.2 — Deterministic Transition Priority & Dead-Edge Auditor (`taut edge-audit`)**: Add a zero-dependency CLI command (`taut edge-audit <BUNDLE.taut> [--strict] [--json]`) that audits per-node transition lists for duplicate priorities, shadowed unconditional edges, and self-transition loops.
+- [ ] **M27.3 — Deterministic Markdown Release Notes Generator (`taut release-notes`)**: Add a zero-dependency CLI command (`taut release-notes <OLD.taut> <NEW.taut> [-o <NOTES.md>]`) that generates a structured Markdown release-notes summary comparing two `.taut` bundle versions (tool/shard/node deltas and upgrade safety verdict).
