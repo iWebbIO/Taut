@@ -456,6 +456,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Export a self-contained SVG, Markdown, or Shields JSON health badge for a bundle",
         flags: &["--format", "-o", "--output"],
     },
+    CommandSpec {
+        name: "orphan-audit",
+        summary: "Detect unreachable graph nodes, unreferenced prompt shards, and orphan tools",
+        flags: &["--strict", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -681,7 +686,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 74);
+        assert_eq!(COMMAND_REGISTRY.len(), 75);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

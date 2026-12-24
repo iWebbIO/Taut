@@ -39,6 +39,7 @@ mod lint_triggers_cmd;
 mod lock_cmd;
 mod migrate_cmd;
 mod optimize_cmd;
+mod orphan_audit_cmd;
 mod patch_cmd;
 mod perf_gate_cmd;
 mod policy_diff_cmd;
@@ -162,6 +163,7 @@ COMMANDS:
     vector-audit   Audit quantized routing vectors for inter-node cosine separation margins
     token-map      Compute worst-case per-turn active token usage per node while proving 0 idle tokens
     badge          Export a self-contained SVG, Markdown, or Shields JSON health badge for a bundle
+    orphan-audit   Detect unreachable graph nodes, unreferenced prompt shards, and orphan tools
 
 OPTIONS:
     -h, --help       Print help information
@@ -268,6 +270,7 @@ where
         "vector-audit" => vector_audit_cmd::cmd_vector_audit(rest),
         "token-map" => token_map_cmd::cmd_token_map(rest),
         "badge" => badge_cmd::cmd_badge(rest),
+        "orphan-audit" => orphan_audit_cmd::cmd_orphan_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -369,6 +372,7 @@ mod tests {
         assert!(out.contains("vector-audit"));
         assert!(out.contains("token-map"));
         assert!(out.contains("badge"));
+        assert!(out.contains("orphan-audit"));
     }
 
     #[test]
