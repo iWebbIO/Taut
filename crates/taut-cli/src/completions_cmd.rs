@@ -481,6 +481,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Score attached tools by SideEffectClass with optional CI risk threshold gating",
         flags: &["--max-risk-score", "--json"],
     },
+    CommandSpec {
+        name: "secret-scan",
+        summary: "Scan compiled prompt shards, tool schemas, and metadata for accidental secrets",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -706,7 +711,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 79);
+        assert_eq!(COMMAND_REGISTRY.len(), 80);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

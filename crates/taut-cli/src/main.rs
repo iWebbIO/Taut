@@ -60,6 +60,7 @@ mod sarif_cmd;
 mod sbom_cmd;
 mod schema_audit_cmd;
 mod scorecard_cmd;
+mod secret_scan_cmd;
 mod shard_audit_cmd;
 mod shard_dedup_cmd;
 mod sign_cmd;
@@ -172,6 +173,7 @@ COMMANDS:
     matrix         Export a node-by-tool-by-shard incidence matrix in Markdown, CSV, or JSON
     confidence-hist Bucket routing vector min_confidence thresholds into deterministic histogram bins
     risk-report    Score attached tools by SideEffectClass with optional CI risk threshold gating
+    secret-scan    Scan compiled prompt shards, tool schemas, and metadata for accidental secrets
 
 OPTIONS:
     -h, --help       Print help information
@@ -283,6 +285,7 @@ where
         "matrix" => matrix_cmd::cmd_matrix(rest),
         "confidence-hist" => confidence_hist_cmd::cmd_confidence_hist(rest),
         "risk-report" => risk_report_cmd::cmd_risk_report(rest),
+        "secret-scan" => secret_scan_cmd::cmd_secret_scan(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -389,6 +392,7 @@ mod tests {
         assert!(out.contains("matrix"));
         assert!(out.contains("confidence-hist"));
         assert!(out.contains("risk-report"));
+        assert!(out.contains("secret-scan"));
     }
 
     #[test]
