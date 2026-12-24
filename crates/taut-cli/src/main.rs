@@ -4,6 +4,7 @@
 mod attest_verify_cmd;
 mod audit_routing_cmd;
 mod bench_cmd;
+mod blast_radius_cmd;
 mod budget_gate_cmd;
 mod catalog_cmd;
 mod changelog_cmd;
@@ -140,6 +141,7 @@ COMMANDS:
     fleet-report   Scan a directory or list of .taut bundles for fleet health and budgets
     fingerprint    Compute content-addressed section SHA-256 fingerprints across .taut bundles
     escape-audit   Audit per-node EscapePolicy retry budgets and confidence floors
+    blast-radius   Map per-node reachable side-effect classes and enforce irreversible caps
 
 OPTIONS:
     -h, --help       Print help information
@@ -235,6 +237,7 @@ where
         "fleet-report" => fleet_report_cmd::cmd_fleet_report(rest),
         "fingerprint" => fingerprint_cmd::cmd_fingerprint(rest),
         "escape-audit" => escape_audit_cmd::cmd_escape_audit(rest),
+        "blast-radius" => blast_radius_cmd::cmd_blast_radius(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -325,6 +328,7 @@ mod tests {
         assert!(out.contains("fleet-report"));
         assert!(out.contains("fingerprint"));
         assert!(out.contains("escape-audit"));
+        assert!(out.contains("blast-radius"));
     }
 
     #[test]

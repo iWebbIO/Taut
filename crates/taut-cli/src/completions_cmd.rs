@@ -401,6 +401,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Audit per-node EscapePolicy retry budgets and confidence floors",
         flags: &["--max-retries", "--min-confidence", "--json"],
     },
+    CommandSpec {
+        name: "blast-radius",
+        summary: "Map per-node reachable side-effect classes and enforce irreversible caps",
+        flags: &["--max-irreversible", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -626,7 +631,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 63);
+        assert_eq!(COMMAND_REGISTRY.len(), 64);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
