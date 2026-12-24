@@ -51,6 +51,7 @@ mod registry_index_cmd;
 mod release_check_cmd;
 mod release_notes_cmd;
 mod replay_cmd;
+mod repro_check_cmd;
 mod runtime_cmd;
 mod sarif_cmd;
 mod sbom_cmd;
@@ -164,6 +165,7 @@ COMMANDS:
     token-map      Compute worst-case per-turn active token usage per node while proving 0 idle tokens
     badge          Export a self-contained SVG, Markdown, or Shields JSON health badge for a bundle
     orphan-audit   Detect unreachable graph nodes, unreferenced prompt shards, and orphan tools
+    repro-check    Compare two compiled bundles byte-for-byte and section-by-section for reproducibility
 
 OPTIONS:
     -h, --help       Print help information
@@ -271,6 +273,7 @@ where
         "token-map" => token_map_cmd::cmd_token_map(rest),
         "badge" => badge_cmd::cmd_badge(rest),
         "orphan-audit" => orphan_audit_cmd::cmd_orphan_audit(rest),
+        "repro-check" => repro_check_cmd::cmd_repro_check(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -373,6 +376,7 @@ mod tests {
         assert!(out.contains("token-map"));
         assert!(out.contains("badge"));
         assert!(out.contains("orphan-audit"));
+        assert!(out.contains("repro-check"));
     }
 
     #[test]
