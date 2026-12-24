@@ -421,6 +421,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Audit per-node transition priorities, shadowed Always edges, and self-loops",
         flags: &["--strict", "--json"],
     },
+    CommandSpec {
+        name: "release-notes",
+        summary: "Generate a deterministic Markdown release-notes diff between two .taut bundles",
+        flags: &["-o", "--output"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -646,7 +651,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 67);
+        assert_eq!(COMMAND_REGISTRY.len(), 68);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

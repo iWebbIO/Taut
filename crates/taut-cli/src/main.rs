@@ -46,6 +46,7 @@ mod quant_audit_cmd;
 mod register_audit_cmd;
 mod registry_index_cmd;
 mod release_check_cmd;
+mod release_notes_cmd;
 mod replay_cmd;
 mod runtime_cmd;
 mod sarif_cmd;
@@ -148,6 +149,7 @@ COMMANDS:
     doc-gen        Generate a deterministic Markdown spec card for a compiled .taut bundle
     perf-gate      Benchmark local quantized routing latency and enforce size/p99 CI budgets
     edge-audit     Audit per-node transition priorities, shadowed Always edges, and self-loops
+    release-notes  Generate a deterministic Markdown release-notes diff between two .taut bundles
 
 OPTIONS:
     -h, --help       Print help information
@@ -247,6 +249,7 @@ where
         "doc-gen" => doc_gen_cmd::cmd_doc_gen(rest),
         "perf-gate" => perf_gate_cmd::cmd_perf_gate(rest),
         "edge-audit" => edge_audit_cmd::cmd_edge_audit(rest),
+        "release-notes" => release_notes_cmd::cmd_release_notes(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -341,6 +344,7 @@ mod tests {
         assert!(out.contains("doc-gen"));
         assert!(out.contains("perf-gate"));
         assert!(out.contains("edge-audit"));
+        assert!(out.contains("release-notes"));
     }
 
     #[test]
