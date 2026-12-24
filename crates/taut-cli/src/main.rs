@@ -15,6 +15,7 @@ mod commands;
 mod compat_cmd;
 mod completions_cmd;
 mod compliance_gate_cmd;
+mod confidence_hist_cmd;
 mod conflict_check_cmd;
 mod cosign_cmd;
 mod coverage_cmd;
@@ -168,6 +169,7 @@ COMMANDS:
     orphan-audit   Detect unreachable graph nodes, unreferenced prompt shards, and orphan tools
     repro-check    Compare two compiled bundles byte-for-byte and section-by-section for reproducibility
     matrix         Export a node-by-tool-by-shard incidence matrix in Markdown, CSV, or JSON
+    confidence-hist Bucket routing vector min_confidence thresholds into deterministic histogram bins
 
 OPTIONS:
     -h, --help       Print help information
@@ -277,6 +279,7 @@ where
         "orphan-audit" => orphan_audit_cmd::cmd_orphan_audit(rest),
         "repro-check" => repro_check_cmd::cmd_repro_check(rest),
         "matrix" => matrix_cmd::cmd_matrix(rest),
+        "confidence-hist" => confidence_hist_cmd::cmd_confidence_hist(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -381,6 +384,7 @@ mod tests {
         assert!(out.contains("orphan-audit"));
         assert!(out.contains("repro-check"));
         assert!(out.contains("matrix"));
+        assert!(out.contains("confidence-hist"));
     }
 
     #[test]

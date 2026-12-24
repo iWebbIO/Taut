@@ -471,6 +471,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Export a node-by-tool-by-shard incidence matrix in Markdown, CSV, or JSON",
         flags: &["--format"],
     },
+    CommandSpec {
+        name: "confidence-hist",
+        summary: "Bucket routing vector min_confidence thresholds into deterministic histogram bins",
+        flags: &["--bins", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -696,7 +701,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 77);
+        assert_eq!(COMMAND_REGISTRY.len(), 78);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

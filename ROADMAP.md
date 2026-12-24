@@ -243,6 +243,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 31: v2.7 Confidence Histograms, Side-Effect Risk Scoring & Secret Scanning
 
-- [ ] **M31.1 — Deterministic Routing Confidence Histogram (`taut confidence-hist`)**: Add a zero-dependency CLI command (`taut confidence-hist <BUNDLE.taut> [--bins N] [--json]`) that buckets `min_confidence` thresholds across all routing vectors into deterministic histogram bins and reports min/median/max thresholds.
+- [x] **M31.1 — Deterministic Routing Confidence Histogram (`taut confidence-hist`)**: Add a zero-dependency CLI command (`taut confidence-hist <BUNDLE.taut> [--bins N] [--json]`) that buckets `min_confidence` thresholds across all routing vectors into deterministic histogram bins and reports min/median/max thresholds.
 - [ ] **M31.2 — Deterministic Side-Effect Inventory & Risk Summary (`taut risk-report`)**: Add a zero-dependency CLI command (`taut risk-report <BUNDLE.taut> [--max-risk-score N] [--json]`) that weights attached tools by `SideEffectClass` to produce deterministic per-node and bundle-wide risk scores with an optional CI threshold gate.
 - [ ] **M31.3 — Deterministic Prompt Shard & Schema Secret Scanner (`taut secret-scan`)**: Add a zero-dependency CLI command (`taut secret-scan <BUNDLE.taut> [--json]`) that scans compiled prompt shards, tool schemas, and metadata for accidental hardcoded API keys, bearer tokens, private keys, or credential patterns before distribution.
