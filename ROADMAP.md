@@ -219,6 +219,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 28: v2.4 Fleet Deduplication, Tool Overlap & Enterprise Compliance
 
-- [ ] **M28.1 — Deterministic Multi-Bundle Tool Overlap Auditor (`taut tool-overlap`)**: Add a zero-dependency CLI command (`taut tool-overlap <BUNDLE_A.taut> <BUNDLE_B.taut>... [--fail-on-conflict] [--json]`) that detects shared tool names, schema mismatches, and side-effect divergences across multiple `.taut` bundles before fleet merging.
+- [x] **M28.1 — Deterministic Multi-Bundle Tool Overlap Auditor (`taut tool-overlap`)**: Add a zero-dependency CLI command (`taut tool-overlap <BUNDLE_A.taut> <BUNDLE_B.taut>... [--fail-on-conflict] [--json]`) that detects shared tool names, schema mismatches, and side-effect divergences across multiple `.taut` bundles before fleet merging.
 - [ ] **M28.2 — Deterministic Prompt Shard Deduplication Report (`taut shard-dedup`)**: Add a zero-dependency CLI command (`taut shard-dedup <BUNDLE.taut>... [--min-bytes N] [--json]`) that hashes prompt shard payloads across one or more bundles to quantify duplicate prompt bytes and estimate dedup savings.
 - [ ] **M28.3 — Deterministic Enterprise Compliance Gate (`taut compliance-gate`)**: Add a zero-dependency CLI command (`taut compliance-gate <BUNDLE.taut> [--forbid-irreversible] [--max-shard-tokens N] [--max-retries N] [--json]`) that runs a single-pass enterprise compliance audit over zero-idle invariants, shard token ceilings, escape-policy bounds, and irreversible tool restrictions.

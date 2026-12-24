@@ -59,6 +59,7 @@ mod sim_cmd;
 mod size_report_cmd;
 mod snapshot_cmd;
 mod test_cmd;
+mod tool_overlap_cmd;
 mod trace_assert_cmd;
 mod trace_diff_cmd;
 mod trace_stats_cmd;
@@ -150,6 +151,7 @@ COMMANDS:
     perf-gate      Benchmark local quantized routing latency and enforce size/p99 CI budgets
     edge-audit     Audit per-node transition priorities, shadowed Always edges, and self-loops
     release-notes  Generate a deterministic Markdown release-notes diff between two .taut bundles
+    tool-overlap   Detect shared tool names, schema mismatches, and side-effect divergences across bundles
 
 OPTIONS:
     -h, --help       Print help information
@@ -250,6 +252,7 @@ where
         "perf-gate" => perf_gate_cmd::cmd_perf_gate(rest),
         "edge-audit" => edge_audit_cmd::cmd_edge_audit(rest),
         "release-notes" => release_notes_cmd::cmd_release_notes(rest),
+        "tool-overlap" => tool_overlap_cmd::cmd_tool_overlap(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -345,6 +348,7 @@ mod tests {
         assert!(out.contains("perf-gate"));
         assert!(out.contains("edge-audit"));
         assert!(out.contains("release-notes"));
+        assert!(out.contains("tool-overlap"));
     }
 
     #[test]

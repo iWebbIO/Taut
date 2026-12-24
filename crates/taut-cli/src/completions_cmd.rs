@@ -426,6 +426,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Generate a deterministic Markdown release-notes diff between two .taut bundles",
         flags: &["-o", "--output"],
     },
+    CommandSpec {
+        name: "tool-overlap",
+        summary: "Detect shared tool names, schema mismatches, and side-effect divergences across bundles",
+        flags: &["--fail-on-conflict", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -651,7 +656,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 68);
+        assert_eq!(COMMAND_REGISTRY.len(), 69);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
