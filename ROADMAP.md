@@ -230,3 +230,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M29.1 — Deterministic Vector Collision & Margin Auditor (`taut vector-audit`)**: Add a zero-dependency CLI command (`taut vector-audit <BUNDLE.taut> [--min-separation F32] [--json]`) that inspects quantized routing vectors across distinct target nodes to flag near-duplicate centroids and low inter-node cosine separation margins.
 - [x] **M29.2 — Deterministic Per-Turn Active Token Budget Mapper (`taut token-map`)**: Add a zero-dependency CLI command (`taut token-map <BUNDLE.taut> [--max-turn-tokens N] [--json]`) that computes worst-case per-turn active token usage (`shard.token_count` plus attached tool schema estimates) per node and enforces `--max-turn-tokens` while proving `idle_context_tokens = 0`.
 - [x] **M29.3 — Deterministic Bundle Health Badge Exporter (`taut badge`)**: Add a zero-dependency CLI command (`taut badge <BUNDLE.taut> [--format svg|markdown|json] [-o <FILE>]`) that emits a self-contained SVG or Markdown shield badge summarizing bundle version, `0 idle tokens`, and integrity status.
+
+---
+
+## Phase 30: v2.6 Determinism Audits, Entrypoint Hygiene & Bundle Provenance
+
+- [ ] **M30.1 — Deterministic Node Reachability & Orphan Tool Auditor (`taut orphan-audit`)**: Add a zero-dependency CLI command (`taut orphan-audit <BUNDLE.taut> [--strict] [--json]`) that detects unreachable graph nodes, unreferenced prompt shards, and orphan tools never bound to any reachable node.
+- [ ] **M30.2 — Deterministic Bundle Manifest Checksum & Reproducibility Verifier (`taut repro-check`)**: Add a zero-dependency CLI command (`taut repro-check <BUNDLE_A.taut> <BUNDLE_B.taut> [--json]`) that compares two independently compiled bundles byte-for-byte and section-by-section to verify deterministic, reproducible builds.
+- [ ] **M30.3 — Deterministic Bundle Dependency & Graph Summary Table (`taut matrix`)**: Add a zero-dependency CLI command (`taut matrix <BUNDLE.taut> [--format markdown|csv|json]`) that emits a compact node-by-tool-by-shard incidence matrix documenting exact per-turn surface area for security and review sign-off.
