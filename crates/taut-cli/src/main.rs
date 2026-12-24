@@ -61,6 +61,7 @@ mod sim_cmd;
 mod size_report_cmd;
 mod snapshot_cmd;
 mod test_cmd;
+mod token_map_cmd;
 mod tool_overlap_cmd;
 mod trace_assert_cmd;
 mod trace_diff_cmd;
@@ -158,6 +159,7 @@ COMMANDS:
     shard-dedup    Hash prompt shards across bundles to quantify duplicate bytes and dedup savings
     compliance-gate Run single-pass enterprise compliance checks over zero-idle, tokens, retries, and irreversible tools
     vector-audit   Audit quantized routing vectors for inter-node cosine separation margins
+    token-map      Compute worst-case per-turn active token usage per node while proving 0 idle tokens
 
 OPTIONS:
     -h, --help       Print help information
@@ -262,6 +264,7 @@ where
         "shard-dedup" => shard_dedup_cmd::cmd_shard_dedup(rest),
         "compliance-gate" => compliance_gate_cmd::cmd_compliance_gate(rest),
         "vector-audit" => vector_audit_cmd::cmd_vector_audit(rest),
+        "token-map" => token_map_cmd::cmd_token_map(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -361,6 +364,7 @@ mod tests {
         assert!(out.contains("shard-dedup"));
         assert!(out.contains("compliance-gate"));
         assert!(out.contains("vector-audit"));
+        assert!(out.contains("token-map"));
     }
 
     #[test]

@@ -446,6 +446,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Audit quantized routing vectors for inter-node cosine separation margins",
         flags: &["--min-separation", "--json"],
     },
+    CommandSpec {
+        name: "token-map",
+        summary: "Compute worst-case per-turn active token usage per node while proving 0 idle tokens",
+        flags: &["--max-turn-tokens", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -671,7 +676,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 72);
+        assert_eq!(COMMAND_REGISTRY.len(), 73);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
