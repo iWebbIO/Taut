@@ -451,6 +451,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Compute worst-case per-turn active token usage per node while proving 0 idle tokens",
         flags: &["--max-turn-tokens", "--json"],
     },
+    CommandSpec {
+        name: "badge",
+        summary: "Export a self-contained SVG, Markdown, or Shields JSON health badge for a bundle",
+        flags: &["--format", "-o", "--output"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -676,7 +681,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 73);
+        assert_eq!(COMMAND_REGISTRY.len(), 74);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

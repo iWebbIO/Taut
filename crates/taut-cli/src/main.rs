@@ -3,6 +3,7 @@
 
 mod attest_verify_cmd;
 mod audit_routing_cmd;
+mod badge_cmd;
 mod bench_cmd;
 mod blast_radius_cmd;
 mod budget_gate_cmd;
@@ -160,6 +161,7 @@ COMMANDS:
     compliance-gate Run single-pass enterprise compliance checks over zero-idle, tokens, retries, and irreversible tools
     vector-audit   Audit quantized routing vectors for inter-node cosine separation margins
     token-map      Compute worst-case per-turn active token usage per node while proving 0 idle tokens
+    badge          Export a self-contained SVG, Markdown, or Shields JSON health badge for a bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -265,6 +267,7 @@ where
         "compliance-gate" => compliance_gate_cmd::cmd_compliance_gate(rest),
         "vector-audit" => vector_audit_cmd::cmd_vector_audit(rest),
         "token-map" => token_map_cmd::cmd_token_map(rest),
+        "badge" => badge_cmd::cmd_badge(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -365,6 +368,7 @@ mod tests {
         assert!(out.contains("compliance-gate"));
         assert!(out.contains("vector-audit"));
         assert!(out.contains("token-map"));
+        assert!(out.contains("badge"));
     }
 
     #[test]
