@@ -214,3 +214,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M27.1 — Deterministic Routing Latency & Footprint Gate (`taut perf-gate`)**: Add a zero-dependency CLI command (`taut perf-gate <BUNDLE.taut> --corpus <CORPUS> [--max-p99-us N] [--max-bundle-kb N] [--json]`) that benchmarks local quantized routing latency (p50/p95/p99 microseconds) over a query corpus and enforces strict CI performance and size budgets.
 - [x] **M27.2 — Deterministic Transition Priority & Dead-Edge Auditor (`taut edge-audit`)**: Add a zero-dependency CLI command (`taut edge-audit <BUNDLE.taut> [--strict] [--json]`) that audits per-node transition lists for duplicate priorities, shadowed unconditional edges, and self-transition loops.
 - [x] **M27.3 — Deterministic Markdown Release Notes Generator (`taut release-notes`)**: Add a zero-dependency CLI command (`taut release-notes <OLD.taut> <NEW.taut> [-o <NOTES.md>]`) that generates a structured Markdown release-notes summary comparing two `.taut` bundle versions (tool/shard/node deltas and upgrade safety verdict).
+
+---
+
+## Phase 28: v2.4 Fleet Deduplication, Tool Overlap & Enterprise Compliance
+
+- [ ] **M28.1 — Deterministic Multi-Bundle Tool Overlap Auditor (`taut tool-overlap`)**: Add a zero-dependency CLI command (`taut tool-overlap <BUNDLE_A.taut> <BUNDLE_B.taut>... [--fail-on-conflict] [--json]`) that detects shared tool names, schema mismatches, and side-effect divergences across multiple `.taut` bundles before fleet merging.
+- [ ] **M28.2 — Deterministic Prompt Shard Deduplication Report (`taut shard-dedup`)**: Add a zero-dependency CLI command (`taut shard-dedup <BUNDLE.taut>... [--min-bytes N] [--json]`) that hashes prompt shard payloads across one or more bundles to quantify duplicate prompt bytes and estimate dedup savings.
+- [ ] **M28.3 — Deterministic Enterprise Compliance Gate (`taut compliance-gate`)**: Add a zero-dependency CLI command (`taut compliance-gate <BUNDLE.taut> [--forbid-irreversible] [--max-shard-tokens N] [--max-retries N] [--json]`) that runs a single-pass enterprise compliance audit over zero-idle invariants, shard token ceilings, escape-policy bounds, and irreversible tool restrictions.
