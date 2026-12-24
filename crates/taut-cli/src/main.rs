@@ -54,6 +54,7 @@ mod sbom_cmd;
 mod schema_audit_cmd;
 mod scorecard_cmd;
 mod shard_audit_cmd;
+mod shard_dedup_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod size_report_cmd;
@@ -152,6 +153,7 @@ COMMANDS:
     edge-audit     Audit per-node transition priorities, shadowed Always edges, and self-loops
     release-notes  Generate a deterministic Markdown release-notes diff between two .taut bundles
     tool-overlap   Detect shared tool names, schema mismatches, and side-effect divergences across bundles
+    shard-dedup    Hash prompt shards across bundles to quantify duplicate bytes and dedup savings
 
 OPTIONS:
     -h, --help       Print help information
@@ -253,6 +255,7 @@ where
         "edge-audit" => edge_audit_cmd::cmd_edge_audit(rest),
         "release-notes" => release_notes_cmd::cmd_release_notes(rest),
         "tool-overlap" => tool_overlap_cmd::cmd_tool_overlap(rest),
+        "shard-dedup" => shard_dedup_cmd::cmd_shard_dedup(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -349,6 +352,7 @@ mod tests {
         assert!(out.contains("edge-audit"));
         assert!(out.contains("release-notes"));
         assert!(out.contains("tool-overlap"));
+        assert!(out.contains("shard-dedup"));
     }
 
     #[test]

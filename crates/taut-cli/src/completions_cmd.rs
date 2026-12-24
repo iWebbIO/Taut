@@ -431,6 +431,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Detect shared tool names, schema mismatches, and side-effect divergences across bundles",
         flags: &["--fail-on-conflict", "--json"],
     },
+    CommandSpec {
+        name: "shard-dedup",
+        summary: "Hash prompt shards across bundles to quantify duplicate bytes and dedup savings",
+        flags: &["--min-bytes", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -656,7 +661,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 69);
+        assert_eq!(COMMAND_REGISTRY.len(), 70);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
