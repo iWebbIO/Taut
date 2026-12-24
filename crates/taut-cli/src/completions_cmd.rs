@@ -406,6 +406,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Map per-node reachable side-effect classes and enforce irreversible caps",
         flags: &["--max-irreversible", "--json"],
     },
+    CommandSpec {
+        name: "doc-gen",
+        summary: "Generate a deterministic Markdown spec card for a compiled .taut bundle",
+        flags: &["-o", "--output"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -631,7 +636,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 64);
+        assert_eq!(COMMAND_REGISTRY.len(), 65);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

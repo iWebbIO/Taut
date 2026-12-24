@@ -18,6 +18,7 @@ mod cosign_cmd;
 mod coverage_cmd;
 mod decompile_cmd;
 mod diff_cmd;
+mod doc_gen_cmd;
 mod doctor_cmd;
 mod dump_cmd;
 mod escape_audit_cmd;
@@ -142,6 +143,7 @@ COMMANDS:
     fingerprint    Compute content-addressed section SHA-256 fingerprints across .taut bundles
     escape-audit   Audit per-node EscapePolicy retry budgets and confidence floors
     blast-radius   Map per-node reachable side-effect classes and enforce irreversible caps
+    doc-gen        Generate a deterministic Markdown spec card for a compiled .taut bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -238,6 +240,7 @@ where
         "fingerprint" => fingerprint_cmd::cmd_fingerprint(rest),
         "escape-audit" => escape_audit_cmd::cmd_escape_audit(rest),
         "blast-radius" => blast_radius_cmd::cmd_blast_radius(rest),
+        "doc-gen" => doc_gen_cmd::cmd_doc_gen(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -329,6 +332,7 @@ mod tests {
         assert!(out.contains("fingerprint"));
         assert!(out.contains("escape-audit"));
         assert!(out.contains("blast-radius"));
+        assert!(out.contains("doc-gen"));
     }
 
     #[test]
