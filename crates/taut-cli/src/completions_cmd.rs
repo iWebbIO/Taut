@@ -416,6 +416,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Benchmark local quantized routing latency and enforce size/p99 CI budgets",
         flags: &["--corpus", "--iterations", "--max-p99-us", "--max-bundle-kb", "--json"],
     },
+    CommandSpec {
+        name: "edge-audit",
+        summary: "Audit per-node transition priorities, shadowed Always edges, and self-loops",
+        flags: &["--strict", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -641,7 +646,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 66);
+        assert_eq!(COMMAND_REGISTRY.len(), 67);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

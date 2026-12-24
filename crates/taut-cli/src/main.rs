@@ -21,6 +21,7 @@ mod diff_cmd;
 mod doc_gen_cmd;
 mod doctor_cmd;
 mod dump_cmd;
+mod edge_audit_cmd;
 mod escape_audit_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
@@ -146,6 +147,7 @@ COMMANDS:
     blast-radius   Map per-node reachable side-effect classes and enforce irreversible caps
     doc-gen        Generate a deterministic Markdown spec card for a compiled .taut bundle
     perf-gate      Benchmark local quantized routing latency and enforce size/p99 CI budgets
+    edge-audit     Audit per-node transition priorities, shadowed Always edges, and self-loops
 
 OPTIONS:
     -h, --help       Print help information
@@ -244,6 +246,7 @@ where
         "blast-radius" => blast_radius_cmd::cmd_blast_radius(rest),
         "doc-gen" => doc_gen_cmd::cmd_doc_gen(rest),
         "perf-gate" => perf_gate_cmd::cmd_perf_gate(rest),
+        "edge-audit" => edge_audit_cmd::cmd_edge_audit(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -337,6 +340,7 @@ mod tests {
         assert!(out.contains("blast-radius"));
         assert!(out.contains("doc-gen"));
         assert!(out.contains("perf-gate"));
+        assert!(out.contains("edge-audit"));
     }
 
     #[test]
