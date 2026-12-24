@@ -222,3 +222,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M28.1 — Deterministic Multi-Bundle Tool Overlap Auditor (`taut tool-overlap`)**: Add a zero-dependency CLI command (`taut tool-overlap <BUNDLE_A.taut> <BUNDLE_B.taut>... [--fail-on-conflict] [--json]`) that detects shared tool names, schema mismatches, and side-effect divergences across multiple `.taut` bundles before fleet merging.
 - [x] **M28.2 — Deterministic Prompt Shard Deduplication Report (`taut shard-dedup`)**: Add a zero-dependency CLI command (`taut shard-dedup <BUNDLE.taut>... [--min-bytes N] [--json]`) that hashes prompt shard payloads across one or more bundles to quantify duplicate prompt bytes and estimate dedup savings.
 - [x] **M28.3 — Deterministic Enterprise Compliance Gate (`taut compliance-gate`)**: Add a zero-dependency CLI command (`taut compliance-gate <BUNDLE.taut> [--forbid-irreversible] [--max-shard-tokens N] [--max-retries N] [--json]`) that runs a single-pass enterprise compliance audit over zero-idle invariants, shard token ceilings, escape-policy bounds, and irreversible tool restrictions.
+
+---
+
+## Phase 29: v2.5 Vector Margin Auditing, Turn Token Mapping & Badges
+
+- [ ] **M29.1 — Deterministic Vector Collision & Margin Auditor (`taut vector-audit`)**: Add a zero-dependency CLI command (`taut vector-audit <BUNDLE.taut> [--min-separation F32] [--json]`) that inspects quantized routing vectors across distinct target nodes to flag near-duplicate centroids and low inter-node cosine separation margins.
+- [ ] **M29.2 — Deterministic Per-Turn Active Token Budget Mapper (`taut token-map`)**: Add a zero-dependency CLI command (`taut token-map <BUNDLE.taut> [--max-turn-tokens N] [--json]`) that computes worst-case per-turn active token usage (`shard.token_count` plus attached tool schema estimates) per node and enforces `--max-turn-tokens` while proving `idle_context_tokens = 0`.
+- [ ] **M29.3 — Deterministic Bundle Health Badge Exporter (`taut badge`)**: Add a zero-dependency CLI command (`taut badge <BUNDLE.taut> [--format svg|markdown|json] [-o <FILE>]`) that emits a self-contained SVG or Markdown shield badge summarizing bundle version, `0 idle tokens`, and integrity status.
