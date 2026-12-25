@@ -521,6 +521,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Inspect one prompt shard (text, bytes, tokens, flags, and referencing nodes)",
         flags: &["--shard", "--json"],
     },
+    CommandSpec {
+        name: "checksum",
+        summary: "Print whole-file CRC32, per-section CRC32s, and FNV-1a digest with optional --verify",
+        flags: &["--verify", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -746,7 +751,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 87);
+        assert_eq!(COMMAND_REGISTRY.len(), 88);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

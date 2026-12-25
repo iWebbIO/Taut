@@ -10,6 +10,7 @@ mod budget_gate_cmd;
 mod catalog_cmd;
 mod changelog_cmd;
 mod check_cmd;
+mod checksum_cmd;
 mod ci_init_cmd;
 mod commands;
 mod compat_cmd;
@@ -188,6 +189,7 @@ COMMANDS:
     tool-info      Inspect one tool (compact schema, side-effect class, flags, and referencing nodes)
     stats          Emit a compact one-line bundle telemetry summary for CI logs and dashboards
     shard-info     Inspect one prompt shard (text, bytes, tokens, flags, and referencing nodes)
+    checksum       Print whole-file CRC32, per-section CRC32s, and FNV-1a digest with optional --verify
 
 OPTIONS:
     -h, --help       Print help information
@@ -307,6 +309,7 @@ where
         "tool-info" => tool_info_cmd::cmd_tool_info(rest),
         "stats" => stats_cmd::cmd_stats(rest),
         "shard-info" => shard_info_cmd::cmd_shard_info(rest),
+        "checksum" => checksum_cmd::cmd_checksum(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -421,6 +424,7 @@ mod tests {
         assert!(out.contains("tool-info"));
         assert!(out.contains("stats"));
         assert!(out.contains("shard-info"));
+        assert!(out.contains("checksum"));
     }
 
     #[test]
