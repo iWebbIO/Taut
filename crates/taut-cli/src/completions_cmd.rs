@@ -541,6 +541,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "List vector-targeted entry nodes with vector counts and reachable subgraph sizes",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "terminals",
+        summary: "List nodes transitioning to Terminal or EscapeHatch with their escape actions",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -766,7 +771,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 91);
+        assert_eq!(COMMAND_REGISTRY.len(), 92);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

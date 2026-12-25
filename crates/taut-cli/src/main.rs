@@ -77,6 +77,7 @@ mod size_report_cmd;
 mod skills_cmd;
 mod snapshot_cmd;
 mod stats_cmd;
+mod terminals_cmd;
 mod test_cmd;
 mod token_map_cmd;
 mod tool_info_cmd;
@@ -196,6 +197,7 @@ COMMANDS:
     grep           Search compiled skills, prompt shards, and tool schemas for a keyword pattern
     path           Compute the shortest directed transition path between two graph nodes via BFS
     entrypoints    List vector-targeted entry nodes with vector counts and reachable subgraph sizes
+    terminals      List nodes transitioning to Terminal or EscapeHatch with their escape actions
 
 OPTIONS:
     -h, --help       Print help information
@@ -319,6 +321,7 @@ where
         "grep" => grep_cmd::cmd_grep(rest),
         "path" => path_cmd::cmd_path(rest),
         "entrypoints" => entrypoints_cmd::cmd_entrypoints(rest),
+        "terminals" => terminals_cmd::cmd_terminals(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -437,6 +440,7 @@ mod tests {
         assert!(out.contains("grep"));
         assert!(out.contains("path"));
         assert!(out.contains("entrypoints"));
+        assert!(out.contains("terminals"));
     }
 
     #[test]
