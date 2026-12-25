@@ -24,6 +24,7 @@ mod coverage_cmd;
 mod cycles_cmd;
 mod decompile_cmd;
 mod degree_cmd;
+mod density_cmd;
 mod depth_cmd;
 mod diff_cmd;
 mod doc_gen_cmd;
@@ -208,6 +209,7 @@ COMMANDS:
     degree         Report node fan-in and fan-out degrees with optional --max-out CI gate
     scc            Compute strongly connected components via deterministic Tarjan DFS
     topo           Compute deterministic Kahn topological order and layer depths
+    density        Report graph edge density, branching factor, and isolated node count
 
 OPTIONS:
     -h, --help       Print help information
@@ -337,6 +339,7 @@ where
         "degree" => degree_cmd::cmd_degree(rest),
         "scc" => scc_cmd::cmd_scc(rest),
         "topo" => topo_cmd::cmd_topo(rest),
+        "density" => density_cmd::cmd_density(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -461,6 +464,7 @@ mod tests {
         assert!(out.contains("degree"));
         assert!(out.contains("scc"));
         assert!(out.contains("topo"));
+        assert!(out.contains("density"));
     }
 
     #[test]
