@@ -566,6 +566,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Compute strongly connected components via deterministic Tarjan DFS",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "topo",
+        summary: "Compute deterministic Kahn topological order and layer depths",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -791,7 +796,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 96);
+        assert_eq!(COMMAND_REGISTRY.len(), 97);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

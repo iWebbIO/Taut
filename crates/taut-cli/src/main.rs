@@ -86,6 +86,7 @@ mod test_cmd;
 mod token_map_cmd;
 mod tool_info_cmd;
 mod tool_overlap_cmd;
+mod topo_cmd;
 mod trace_assert_cmd;
 mod trace_diff_cmd;
 mod trace_stats_cmd;
@@ -206,6 +207,7 @@ COMMANDS:
     depth          Compute per-entrypoint max hop depth and overall finite graph diameter
     degree         Report node fan-in and fan-out degrees with optional --max-out CI gate
     scc            Compute strongly connected components via deterministic Tarjan DFS
+    topo           Compute deterministic Kahn topological order and layer depths
 
 OPTIONS:
     -h, --help       Print help information
@@ -334,6 +336,7 @@ where
         "depth" => depth_cmd::cmd_depth(rest),
         "degree" => degree_cmd::cmd_degree(rest),
         "scc" => scc_cmd::cmd_scc(rest),
+        "topo" => topo_cmd::cmd_topo(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -457,6 +460,7 @@ mod tests {
         assert!(out.contains("depth"));
         assert!(out.contains("degree"));
         assert!(out.contains("scc"));
+        assert!(out.contains("topo"));
     }
 
     #[test]
