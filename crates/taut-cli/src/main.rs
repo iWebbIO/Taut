@@ -67,6 +67,7 @@ mod shard_dedup_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod size_report_cmd;
+mod skills_cmd;
 mod snapshot_cmd;
 mod test_cmd;
 mod token_map_cmd;
@@ -176,6 +177,7 @@ COMMANDS:
     risk-report    Score attached tools by SideEffectClass with optional CI risk threshold gating
     secret-scan    Scan compiled prompt shards, tool schemas, and metadata for accidental secrets
     header         Inspect low-level binary header fields, section offsets, and CRC32 checksums
+    skills         List and filter compiled skills alongside bundle-wide token and entity counts
 
 OPTIONS:
     -h, --help       Print help information
@@ -289,6 +291,7 @@ where
         "risk-report" => risk_report_cmd::cmd_risk_report(rest),
         "secret-scan" => secret_scan_cmd::cmd_secret_scan(rest),
         "header" => header_cmd::cmd_header(rest),
+        "skills" => skills_cmd::cmd_skills(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -397,6 +400,7 @@ mod tests {
         assert!(out.contains("risk-report"));
         assert!(out.contains("secret-scan"));
         assert!(out.contains("header"));
+        assert!(out.contains("skills"));
     }
 
     #[test]

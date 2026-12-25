@@ -491,6 +491,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Inspect low-level binary header fields, section offsets, and CRC32 checksums",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "skills",
+        summary: "List and filter compiled skills alongside bundle-wide token and entity counts",
+        flags: &["--filter", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -716,7 +721,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 81);
+        assert_eq!(COMMAND_REGISTRY.len(), 82);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
