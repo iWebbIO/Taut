@@ -270,3 +270,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M34.1 — Deterministic Single-Shard Inspector (`taut shard-info`)**: Add a zero-dependency CLI command (`taut shard-info <BUNDLE.taut> --shard <ID> [--json]`) that prints a prompt shard's exact text, UTF-8 byte length, token count, flags, and every graph node referencing it.
 - [x] **M34.2 — Deterministic Bundle Checksum & Integrity Digest (`taut checksum`)**: Add a zero-dependency CLI command (`taut checksum <BUNDLE.taut> [--verify <HEX>] [--json]`) that prints whole-file CRC32, per-section CRC32s, and a deterministic 64-bit FNV-1a content digest, with optional `--verify` CI assertion.
 - [x] **M34.3 — Deterministic Prompt & Schema Keyword Search (`taut grep`)**: Add a zero-dependency CLI command (`taut grep <BUNDLE.taut> <PATTERN> [--ignore-case] [--json]`) that searches compiled prompt shards, tool names/schemas, and skill names, reporting exact match locations and snippets with `idle_context_tokens = 0`.
+
+---
+
+## Phase 35: v3.1 Graph Topology Paths, Entrypoints & Terminal Sink Inspection
+
+- [ ] **M35.1 — Deterministic Graph Path Finder (`taut path`)**: Add a zero-dependency CLI command (`taut path <BUNDLE.taut> --from <NODE_ID> --to <NODE_ID> [--json]`) that runs deterministic BFS to compute the shortest directed transition path between two graph nodes (or reports unreachable) while asserting `idle_context_tokens = 0`.
+- [ ] **M35.2 — Deterministic Entrypoint & Reachability Map (`taut entrypoints`)**: Add a zero-dependency CLI command (`taut entrypoints <BUNDLE.taut> [--json]`) that lists every graph node targeted by routing vectors along with its vector count, outgoing degree, and reachable subgraph size.
+- [ ] **M35.3 — Deterministic Terminal & Escape Sink Inspector (`taut terminals`)**: Add a zero-dependency CLI command (`taut terminals <BUNDLE.taut> [--json]`) that lists every node transitioning to `Terminal` or `EscapeHatch` alongside its escape action, flagging graphs with zero terminal exits.
