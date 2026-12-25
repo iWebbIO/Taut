@@ -37,6 +37,7 @@ mod fuzz_route_cmd;
 mod gen_corpus_cmd;
 mod graph_check_cmd;
 mod graph_viz_cmd;
+mod grep_cmd;
 mod header_cmd;
 mod init_cmd;
 mod lint_triggers_cmd;
@@ -190,6 +191,7 @@ COMMANDS:
     stats          Emit a compact one-line bundle telemetry summary for CI logs and dashboards
     shard-info     Inspect one prompt shard (text, bytes, tokens, flags, and referencing nodes)
     checksum       Print whole-file CRC32, per-section CRC32s, and FNV-1a digest with optional --verify
+    grep           Search compiled skills, prompt shards, and tool schemas for a keyword pattern
 
 OPTIONS:
     -h, --help       Print help information
@@ -310,6 +312,7 @@ where
         "stats" => stats_cmd::cmd_stats(rest),
         "shard-info" => shard_info_cmd::cmd_shard_info(rest),
         "checksum" => checksum_cmd::cmd_checksum(rest),
+        "grep" => grep_cmd::cmd_grep(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -425,6 +428,7 @@ mod tests {
         assert!(out.contains("stats"));
         assert!(out.contains("shard-info"));
         assert!(out.contains("checksum"));
+        assert!(out.contains("grep"));
     }
 
     #[test]
