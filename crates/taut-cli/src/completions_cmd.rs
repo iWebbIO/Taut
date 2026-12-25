@@ -501,6 +501,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Estimate deterministic whitespace and dictionary compression savings for a bundle",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "node-info",
+        summary: "Inspect one graph node (prompt shard, tools, transitions, registers, and vectors)",
+        flags: &["--node", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -726,7 +731,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 83);
+        assert_eq!(COMMAND_REGISTRY.len(), 84);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

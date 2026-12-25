@@ -42,6 +42,7 @@ mod lint_triggers_cmd;
 mod lock_cmd;
 mod matrix_cmd;
 mod migrate_cmd;
+mod node_info_cmd;
 mod optimize_cmd;
 mod orphan_audit_cmd;
 mod patch_cmd;
@@ -180,6 +181,7 @@ COMMANDS:
     header         Inspect low-level binary header fields, section offsets, and CRC32 checksums
     skills         List and filter compiled skills alongside bundle-wide token and entity counts
     compress-est   Estimate deterministic whitespace and dictionary compression savings for a bundle
+    node-info      Inspect one graph node (prompt shard, tools, transitions, registers, and vectors)
 
 OPTIONS:
     -h, --help       Print help information
@@ -295,6 +297,7 @@ where
         "header" => header_cmd::cmd_header(rest),
         "skills" => skills_cmd::cmd_skills(rest),
         "compress-est" => compress_est_cmd::cmd_compress_est(rest),
+        "node-info" => node_info_cmd::cmd_node_info(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -405,6 +408,7 @@ mod tests {
         assert!(out.contains("header"));
         assert!(out.contains("skills"));
         assert!(out.contains("compress-est"));
+        assert!(out.contains("node-info"));
     }
 
     #[test]
