@@ -15,6 +15,7 @@ mod commands;
 mod compat_cmd;
 mod completions_cmd;
 mod compliance_gate_cmd;
+mod compress_est_cmd;
 mod confidence_hist_cmd;
 mod conflict_check_cmd;
 mod cosign_cmd;
@@ -178,6 +179,7 @@ COMMANDS:
     secret-scan    Scan compiled prompt shards, tool schemas, and metadata for accidental secrets
     header         Inspect low-level binary header fields, section offsets, and CRC32 checksums
     skills         List and filter compiled skills alongside bundle-wide token and entity counts
+    compress-est   Estimate deterministic whitespace and dictionary compression savings for a bundle
 
 OPTIONS:
     -h, --help       Print help information
@@ -292,6 +294,7 @@ where
         "secret-scan" => secret_scan_cmd::cmd_secret_scan(rest),
         "header" => header_cmd::cmd_header(rest),
         "skills" => skills_cmd::cmd_skills(rest),
+        "compress-est" => compress_est_cmd::cmd_compress_est(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -401,6 +404,7 @@ mod tests {
         assert!(out.contains("secret-scan"));
         assert!(out.contains("header"));
         assert!(out.contains("skills"));
+        assert!(out.contains("compress-est"));
     }
 
     #[test]

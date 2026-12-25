@@ -496,6 +496,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "List and filter compiled skills alongside bundle-wide token and entity counts",
         flags: &["--filter", "--json"],
     },
+    CommandSpec {
+        name: "compress-est",
+        summary: "Estimate deterministic whitespace and dictionary compression savings for a bundle",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -721,7 +726,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 82);
+        assert_eq!(COMMAND_REGISTRY.len(), 83);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
