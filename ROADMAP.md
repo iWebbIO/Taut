@@ -254,3 +254,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M32.1 — Deterministic Binary Header & Section Directory Inspector (`taut header`)**: Add a zero-dependency CLI command (`taut header <BUNDLE.taut> [--json]`) that prints raw binary header fields (magic bytes, format version, section offsets and lengths, CRC32 checksum, total byte size, and `idle_context_tokens = 0`) for low-level format inspection.
 - [x] **M32.2 — Deterministic Skill Inventory & Summary (`taut skills`)**: Add a zero-dependency CLI command (`taut skills <BUNDLE.taut> [--json]`) that lists every compiled skill alongside bundle-wide node, shard, tool, and vector statistics while proving `idle_context_tokens = 0`.
 - [x] **M32.3 — Deterministic Bundle Compression Savings Estimator (`taut compress-est`)**: Add a zero-dependency CLI command (`taut compress-est <BUNDLE.taut> [--json]`) that estimates deterministic whitespace/token-repetition compression savings across prompt shards and tool schemas without adding external compression dependencies.
+
+---
+
+## Phase 33: v2.9 Targeted Node/Tool Inspection & Bundle Telemetry Summary
+
+- [ ] **M33.1 — Deterministic Single-Node Inspector (`taut node-info`)**: Add a zero-dependency CLI command (`taut node-info <BUNDLE.taut> --node <ID> [--json]`) that prints full details for one graph node: its prompt shard text and token count, attached tools with side-effect classes, incoming/outgoing transitions, and routing vectors pointing to it.
+- [ ] **M33.2 — Deterministic Single-Tool Inspector (`taut tool-info`)**: Add a zero-dependency CLI command (`taut tool-info <BUNDLE.taut> --tool <NAME_OR_ID> [--json]`) that prints a tool's compact schema, side-effect class, flags, and every graph node that references it.
+- [ ] **M33.3 — Deterministic One-Line Bundle Telemetry Summary (`taut stats`)**: Add a zero-dependency CLI command (`taut stats <BUNDLE.taut> [--json]`) that emits a compact single-screen summary of bundle size, skills, nodes, edges, shards, tools, vectors, token totals, and `idle_context_tokens = 0` for CI logs and dashboards.
