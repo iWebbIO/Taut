@@ -73,6 +73,7 @@ mod skills_cmd;
 mod snapshot_cmd;
 mod test_cmd;
 mod token_map_cmd;
+mod tool_info_cmd;
 mod tool_overlap_cmd;
 mod trace_assert_cmd;
 mod trace_diff_cmd;
@@ -182,6 +183,7 @@ COMMANDS:
     skills         List and filter compiled skills alongside bundle-wide token and entity counts
     compress-est   Estimate deterministic whitespace and dictionary compression savings for a bundle
     node-info      Inspect one graph node (prompt shard, tools, transitions, registers, and vectors)
+    tool-info      Inspect one tool (compact schema, side-effect class, flags, and referencing nodes)
 
 OPTIONS:
     -h, --help       Print help information
@@ -298,6 +300,7 @@ where
         "skills" => skills_cmd::cmd_skills(rest),
         "compress-est" => compress_est_cmd::cmd_compress_est(rest),
         "node-info" => node_info_cmd::cmd_node_info(rest),
+        "tool-info" => tool_info_cmd::cmd_tool_info(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -409,6 +412,7 @@ mod tests {
         assert!(out.contains("skills"));
         assert!(out.contains("compress-est"));
         assert!(out.contains("node-info"));
+        assert!(out.contains("tool-info"));
     }
 
     #[test]
