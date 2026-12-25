@@ -286,3 +286,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M36.1 — Deterministic Graph Cycle Detector (`taut cycles`)**: Add a zero-dependency CLI command (`taut cycles <BUNDLE.taut> [--fail-on-cycle] [--json]`) that detects directed cycles via deterministic DFS three-color marking, listing back-edges and cycle witness paths while asserting `idle_context_tokens = 0`.
 - [x] **M36.2 — Deterministic Graph Depth & Diameter Profiler (`taut depth`)**: Add a zero-dependency CLI command (`taut depth <BUNDLE.taut> [--json]`) that computes per-entrypoint max hop depth, overall max finite shortest-path diameter, and deepest reachable nodes via deterministic BFS.
 - [x] **M36.3 — Deterministic Node Fan-In / Fan-Out Degree Report (`taut degree`)**: Add a zero-dependency CLI command (`taut degree <BUNDLE.taut> [--max-out <N>] [--json]`) that prints in-degree and out-degree for every graph node, highlights hubs, and optionally fails CI if any node exceeds `--max-out`.
+
+---
+
+## Phase 37: v3.3 Strongly Connected Components, Topological Ordering & Graph Density
+
+- [ ] **M37.1 — Deterministic Strongly Connected Components Analyzer (`taut scc`)**: Add a zero-dependency CLI command (`taut scc <BUNDLE.taut> [--json]`) running Tarjan's SCC algorithm in deterministic node-ID order, listing every SCC, its size, and non-trivial cyclic components while asserting `idle_context_tokens = 0`.
+- [ ] **M37.2 — Deterministic Topological Order & Layer Ranker (`taut topo`)**: Add a zero-dependency CLI command (`taut topo <BUNDLE.taut> [--json]`) running Kahn's deterministic topological sort (`BTreeSet` tie-breaking) to emit execution order and layer depths, or report remaining cyclic nodes if the graph is not a DAG.
+- [ ] **M37.3 — Deterministic Graph Density & Sparsity Report (`taut density`)**: Add a zero-dependency CLI command (`taut density <BUNDLE.taut> [--json]`) computing node count, directed edge count, terminal/escape edge counts, edge density ratio, average branching factor, and isolated node count.
