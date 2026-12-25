@@ -68,6 +68,7 @@ mod risk_report_cmd;
 mod runtime_cmd;
 mod sarif_cmd;
 mod sbom_cmd;
+mod scc_cmd;
 mod schema_audit_cmd;
 mod scorecard_cmd;
 mod secret_scan_cmd;
@@ -204,6 +205,7 @@ COMMANDS:
     cycles         Detect directed cycles in the state graph via deterministic DFS
     depth          Compute per-entrypoint max hop depth and overall finite graph diameter
     degree         Report node fan-in and fan-out degrees with optional --max-out CI gate
+    scc            Compute strongly connected components via deterministic Tarjan DFS
 
 OPTIONS:
     -h, --help       Print help information
@@ -331,6 +333,7 @@ where
         "cycles" => cycles_cmd::cmd_cycles(rest),
         "depth" => depth_cmd::cmd_depth(rest),
         "degree" => degree_cmd::cmd_degree(rest),
+        "scc" => scc_cmd::cmd_scc(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -453,6 +456,7 @@ mod tests {
         assert!(out.contains("cycles"));
         assert!(out.contains("depth"));
         assert!(out.contains("degree"));
+        assert!(out.contains("scc"));
     }
 
     #[test]

@@ -561,6 +561,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Report node fan-in and fan-out degrees with optional --max-out CI gate",
         flags: &["--max-out", "--json"],
     },
+    CommandSpec {
+        name: "scc",
+        summary: "Compute strongly connected components via deterministic Tarjan DFS",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -786,7 +791,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 95);
+        assert_eq!(COMMAND_REGISTRY.len(), 96);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
