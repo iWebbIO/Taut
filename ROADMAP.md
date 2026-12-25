@@ -278,3 +278,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M35.1 — Deterministic Graph Path Finder (`taut path`)**: Add a zero-dependency CLI command (`taut path <BUNDLE.taut> --from <NODE_ID> --to <NODE_ID> [--json]`) that runs deterministic BFS to compute the shortest directed transition path between two graph nodes (or reports unreachable) while asserting `idle_context_tokens = 0`.
 - [x] **M35.2 — Deterministic Entrypoint & Reachability Map (`taut entrypoints`)**: Add a zero-dependency CLI command (`taut entrypoints <BUNDLE.taut> [--json]`) that lists every graph node targeted by routing vectors along with its vector count, outgoing degree, and reachable subgraph size.
 - [x] **M35.3 — Deterministic Terminal & Escape Sink Inspector (`taut terminals`)**: Add a zero-dependency CLI command (`taut terminals <BUNDLE.taut> [--json]`) that lists every node transitioning to `Terminal` or `EscapeHatch` alongside its escape action, flagging graphs with zero terminal exits.
+
+---
+
+## Phase 36: v3.2 Graph Cycle Detection, Depth Profiling & Degree Analysis
+
+- [ ] **M36.1 — Deterministic Graph Cycle Detector (`taut cycles`)**: Add a zero-dependency CLI command (`taut cycles <BUNDLE.taut> [--fail-on-cycle] [--json]`) that detects directed cycles via deterministic DFS three-color marking, listing back-edges and cycle witness paths while asserting `idle_context_tokens = 0`.
+- [ ] **M36.2 — Deterministic Graph Depth & Diameter Profiler (`taut depth`)**: Add a zero-dependency CLI command (`taut depth <BUNDLE.taut> [--json]`) that computes per-entrypoint max hop depth, overall max finite shortest-path diameter, and deepest reachable nodes via deterministic BFS.
+- [ ] **M36.3 — Deterministic Node Fan-In / Fan-Out Degree Report (`taut degree`)**: Add a zero-dependency CLI command (`taut degree <BUNDLE.taut> [--max-out <N>] [--json]`) that prints in-degree and out-degree for every graph node, highlights hubs, and optionally fails CI if any node exceeds `--max-out`.
