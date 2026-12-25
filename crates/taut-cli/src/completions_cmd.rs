@@ -551,6 +551,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Detect directed cycles in the state graph via deterministic DFS",
         flags: &["--fail-on-cycle", "--json"],
     },
+    CommandSpec {
+        name: "depth",
+        summary: "Compute per-entrypoint max hop depth and overall finite graph diameter",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -776,7 +781,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 93);
+        assert_eq!(COMMAND_REGISTRY.len(), 94);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

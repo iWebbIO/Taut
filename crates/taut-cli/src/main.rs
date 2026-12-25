@@ -23,6 +23,7 @@ mod cosign_cmd;
 mod coverage_cmd;
 mod cycles_cmd;
 mod decompile_cmd;
+mod depth_cmd;
 mod diff_cmd;
 mod doc_gen_cmd;
 mod doctor_cmd;
@@ -200,6 +201,7 @@ COMMANDS:
     entrypoints    List vector-targeted entry nodes with vector counts and reachable subgraph sizes
     terminals      List nodes transitioning to Terminal or EscapeHatch with their escape actions
     cycles         Detect directed cycles in the state graph via deterministic DFS
+    depth          Compute per-entrypoint max hop depth and overall finite graph diameter
 
 OPTIONS:
     -h, --help       Print help information
@@ -325,6 +327,7 @@ where
         "entrypoints" => entrypoints_cmd::cmd_entrypoints(rest),
         "terminals" => terminals_cmd::cmd_terminals(rest),
         "cycles" => cycles_cmd::cmd_cycles(rest),
+        "depth" => depth_cmd::cmd_depth(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -445,6 +448,7 @@ mod tests {
         assert!(out.contains("entrypoints"));
         assert!(out.contains("terminals"));
         assert!(out.contains("cycles"));
+        assert!(out.contains("depth"));
     }
 
     #[test]
