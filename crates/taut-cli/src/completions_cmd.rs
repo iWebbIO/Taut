@@ -556,6 +556,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Compute per-entrypoint max hop depth and overall finite graph diameter",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "degree",
+        summary: "Report node fan-in and fan-out degrees with optional --max-out CI gate",
+        flags: &["--max-out", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -781,7 +786,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 94);
+        assert_eq!(COMMAND_REGISTRY.len(), 95);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

@@ -23,6 +23,7 @@ mod cosign_cmd;
 mod coverage_cmd;
 mod cycles_cmd;
 mod decompile_cmd;
+mod degree_cmd;
 mod depth_cmd;
 mod diff_cmd;
 mod doc_gen_cmd;
@@ -202,6 +203,7 @@ COMMANDS:
     terminals      List nodes transitioning to Terminal or EscapeHatch with their escape actions
     cycles         Detect directed cycles in the state graph via deterministic DFS
     depth          Compute per-entrypoint max hop depth and overall finite graph diameter
+    degree         Report node fan-in and fan-out degrees with optional --max-out CI gate
 
 OPTIONS:
     -h, --help       Print help information
@@ -328,6 +330,7 @@ where
         "terminals" => terminals_cmd::cmd_terminals(rest),
         "cycles" => cycles_cmd::cmd_cycles(rest),
         "depth" => depth_cmd::cmd_depth(rest),
+        "degree" => degree_cmd::cmd_degree(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -449,6 +452,7 @@ mod tests {
         assert!(out.contains("terminals"));
         assert!(out.contains("cycles"));
         assert!(out.contains("depth"));
+        assert!(out.contains("degree"));
     }
 
     #[test]
