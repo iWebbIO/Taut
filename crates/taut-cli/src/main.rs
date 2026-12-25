@@ -66,6 +66,7 @@ mod scorecard_cmd;
 mod secret_scan_cmd;
 mod shard_audit_cmd;
 mod shard_dedup_cmd;
+mod shard_info_cmd;
 mod sign_cmd;
 mod sim_cmd;
 mod size_report_cmd;
@@ -186,6 +187,7 @@ COMMANDS:
     node-info      Inspect one graph node (prompt shard, tools, transitions, registers, and vectors)
     tool-info      Inspect one tool (compact schema, side-effect class, flags, and referencing nodes)
     stats          Emit a compact one-line bundle telemetry summary for CI logs and dashboards
+    shard-info     Inspect one prompt shard (text, bytes, tokens, flags, and referencing nodes)
 
 OPTIONS:
     -h, --help       Print help information
@@ -304,6 +306,7 @@ where
         "node-info" => node_info_cmd::cmd_node_info(rest),
         "tool-info" => tool_info_cmd::cmd_tool_info(rest),
         "stats" => stats_cmd::cmd_stats(rest),
+        "shard-info" => shard_info_cmd::cmd_shard_info(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -417,6 +420,7 @@ mod tests {
         assert!(out.contains("node-info"));
         assert!(out.contains("tool-info"));
         assert!(out.contains("stats"));
+        assert!(out.contains("shard-info"));
     }
 
     #[test]
