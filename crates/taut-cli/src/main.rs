@@ -48,6 +48,7 @@ mod node_info_cmd;
 mod optimize_cmd;
 mod orphan_audit_cmd;
 mod patch_cmd;
+mod path_cmd;
 mod perf_gate_cmd;
 mod policy_diff_cmd;
 mod policy_matrix_cmd;
@@ -192,6 +193,7 @@ COMMANDS:
     shard-info     Inspect one prompt shard (text, bytes, tokens, flags, and referencing nodes)
     checksum       Print whole-file CRC32, per-section CRC32s, and FNV-1a digest with optional --verify
     grep           Search compiled skills, prompt shards, and tool schemas for a keyword pattern
+    path           Compute the shortest directed transition path between two graph nodes via BFS
 
 OPTIONS:
     -h, --help       Print help information
@@ -313,6 +315,7 @@ where
         "shard-info" => shard_info_cmd::cmd_shard_info(rest),
         "checksum" => checksum_cmd::cmd_checksum(rest),
         "grep" => grep_cmd::cmd_grep(rest),
+        "path" => path_cmd::cmd_path(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -429,6 +432,7 @@ mod tests {
         assert!(out.contains("shard-info"));
         assert!(out.contains("checksum"));
         assert!(out.contains("grep"));
+        assert!(out.contains("path"));
     }
 
     #[test]
