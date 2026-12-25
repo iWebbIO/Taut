@@ -262,3 +262,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M33.1 — Deterministic Single-Node Inspector (`taut node-info`)**: Add a zero-dependency CLI command (`taut node-info <BUNDLE.taut> --node <ID> [--json]`) that prints full details for one graph node: its prompt shard text and token count, attached tools with side-effect classes, incoming/outgoing transitions, and routing vectors pointing to it.
 - [x] **M33.2 — Deterministic Single-Tool Inspector (`taut tool-info`)**: Add a zero-dependency CLI command (`taut tool-info <BUNDLE.taut> --tool <NAME_OR_ID> [--json]`) that prints a tool's compact schema, side-effect class, flags, and every graph node that references it.
 - [x] **M33.3 — Deterministic One-Line Bundle Telemetry Summary (`taut stats`)**: Add a zero-dependency CLI command (`taut stats <BUNDLE.taut> [--json]`) that emits a compact single-screen summary of bundle size, skills, nodes, edges, shards, tools, vectors, token totals, and `idle_context_tokens = 0` for CI logs and dashboards.
+
+---
+
+## Phase 34: v3.0 Shard Inspection, Integrity Digests & Compiled Bundle Search
+
+- [ ] **M34.1 — Deterministic Single-Shard Inspector (`taut shard-info`)**: Add a zero-dependency CLI command (`taut shard-info <BUNDLE.taut> --shard <ID> [--json]`) that prints a prompt shard's exact text, UTF-8 byte length, token count, flags, and every graph node referencing it.
+- [ ] **M34.2 — Deterministic Bundle Checksum & Integrity Digest (`taut checksum`)**: Add a zero-dependency CLI command (`taut checksum <BUNDLE.taut> [--verify <HEX>] [--json]`) that prints whole-file CRC32, per-section CRC32s, and a deterministic 64-bit FNV-1a content digest, with optional `--verify` CI assertion.
+- [ ] **M34.3 — Deterministic Prompt & Schema Keyword Search (`taut grep`)**: Add a zero-dependency CLI command (`taut grep <BUNDLE.taut> <PATTERN> [--ignore-case] [--json]`) that searches compiled prompt shards, tool names/schemas, and skill names, reporting exact match locations and snippets with `idle_context_tokens = 0`.
