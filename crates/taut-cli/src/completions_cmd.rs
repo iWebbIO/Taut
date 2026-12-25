@@ -511,6 +511,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Inspect one tool (compact schema, side-effect class, flags, and referencing nodes)",
         flags: &["--tool", "--json"],
     },
+    CommandSpec {
+        name: "stats",
+        summary: "Emit a compact one-line bundle telemetry summary for CI logs and dashboards",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -736,7 +741,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 85);
+        assert_eq!(COMMAND_REGISTRY.len(), 86);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
