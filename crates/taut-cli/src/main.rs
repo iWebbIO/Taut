@@ -27,6 +27,7 @@ mod doc_gen_cmd;
 mod doctor_cmd;
 mod dump_cmd;
 mod edge_audit_cmd;
+mod entrypoints_cmd;
 mod escape_audit_cmd;
 mod explain_route_cmd;
 mod extract_cmd;
@@ -194,6 +195,7 @@ COMMANDS:
     checksum       Print whole-file CRC32, per-section CRC32s, and FNV-1a digest with optional --verify
     grep           Search compiled skills, prompt shards, and tool schemas for a keyword pattern
     path           Compute the shortest directed transition path between two graph nodes via BFS
+    entrypoints    List vector-targeted entry nodes with vector counts and reachable subgraph sizes
 
 OPTIONS:
     -h, --help       Print help information
@@ -316,6 +318,7 @@ where
         "checksum" => checksum_cmd::cmd_checksum(rest),
         "grep" => grep_cmd::cmd_grep(rest),
         "path" => path_cmd::cmd_path(rest),
+        "entrypoints" => entrypoints_cmd::cmd_entrypoints(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -433,6 +436,7 @@ mod tests {
         assert!(out.contains("checksum"));
         assert!(out.contains("grep"));
         assert!(out.contains("path"));
+        assert!(out.contains("entrypoints"));
     }
 
     #[test]

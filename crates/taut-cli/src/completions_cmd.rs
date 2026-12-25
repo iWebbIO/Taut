@@ -536,6 +536,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Compute the shortest directed transition path between two graph nodes via BFS",
         flags: &["--from", "--to", "--json"],
     },
+    CommandSpec {
+        name: "entrypoints",
+        summary: "List vector-targeted entry nodes with vector counts and reachable subgraph sizes",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -761,7 +766,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 90);
+        assert_eq!(COMMAND_REGISTRY.len(), 91);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
