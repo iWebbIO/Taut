@@ -21,6 +21,7 @@ mod confidence_hist_cmd;
 mod conflict_check_cmd;
 mod cosign_cmd;
 mod coverage_cmd;
+mod cycles_cmd;
 mod decompile_cmd;
 mod diff_cmd;
 mod doc_gen_cmd;
@@ -198,6 +199,7 @@ COMMANDS:
     path           Compute the shortest directed transition path between two graph nodes via BFS
     entrypoints    List vector-targeted entry nodes with vector counts and reachable subgraph sizes
     terminals      List nodes transitioning to Terminal or EscapeHatch with their escape actions
+    cycles         Detect directed cycles in the state graph via deterministic DFS
 
 OPTIONS:
     -h, --help       Print help information
@@ -322,6 +324,7 @@ where
         "path" => path_cmd::cmd_path(rest),
         "entrypoints" => entrypoints_cmd::cmd_entrypoints(rest),
         "terminals" => terminals_cmd::cmd_terminals(rest),
+        "cycles" => cycles_cmd::cmd_cycles(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -441,6 +444,7 @@ mod tests {
         assert!(out.contains("path"));
         assert!(out.contains("entrypoints"));
         assert!(out.contains("terminals"));
+        assert!(out.contains("cycles"));
     }
 
     #[test]

@@ -546,6 +546,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "List nodes transitioning to Terminal or EscapeHatch with their escape actions",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "cycles",
+        summary: "Detect directed cycles in the state graph via deterministic DFS",
+        flags: &["--fail-on-cycle", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -771,7 +776,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 92);
+        assert_eq!(COMMAND_REGISTRY.len(), 93);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
