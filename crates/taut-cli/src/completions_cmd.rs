@@ -581,6 +581,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Inspect upstream ancestors and downstream descendants of a graph node",
         flags: &["--node", "--json"],
     },
+    CommandSpec {
+        name: "edges",
+        summary: "Export every directed transition edge in text, CSV, or JSON format",
+        flags: &["--format", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -806,7 +811,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 99);
+        assert_eq!(COMMAND_REGISTRY.len(), 100);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

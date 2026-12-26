@@ -31,6 +31,7 @@ mod doc_gen_cmd;
 mod doctor_cmd;
 mod dump_cmd;
 mod edge_audit_cmd;
+mod edges_cmd;
 mod entrypoints_cmd;
 mod escape_audit_cmd;
 mod explain_route_cmd;
@@ -212,6 +213,7 @@ COMMANDS:
     topo           Compute deterministic Kahn topological order and layer depths
     density        Report graph edge density, branching factor, and isolated node count
     lineage        Inspect upstream ancestors and downstream descendants of a graph node
+    edges          Export every directed transition edge in text, CSV, or JSON format
 
 OPTIONS:
     -h, --help       Print help information
@@ -343,6 +345,7 @@ where
         "topo" => topo_cmd::cmd_topo(rest),
         "density" => density_cmd::cmd_density(rest),
         "lineage" => lineage_cmd::cmd_lineage(rest),
+        "edges" => edges_cmd::cmd_edges(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -469,6 +472,7 @@ mod tests {
         assert!(out.contains("topo"));
         assert!(out.contains("density"));
         assert!(out.contains("lineage"));
+        assert!(out.contains("edges"));
     }
 
     #[test]
