@@ -596,6 +596,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Rank graph nodes by combined fan-in and fan-out degree",
         flags: &["--top", "--json"],
     },
+    CommandSpec {
+        name: "sinks",
+        summary: "Classify sink nodes into terminal, escape-only, or dead-end buckets",
+        flags: &["--fail-on-dead-end", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -821,7 +826,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 102);
+        assert_eq!(COMMAND_REGISTRY.len(), 103);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

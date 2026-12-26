@@ -81,6 +81,7 @@ mod shard_dedup_cmd;
 mod shard_info_cmd;
 mod sign_cmd;
 mod sim_cmd;
+mod sinks_cmd;
 mod size_report_cmd;
 mod skills_cmd;
 mod snapshot_cmd;
@@ -218,6 +219,7 @@ COMMANDS:
     edges          Export every directed transition edge in text, CSV, or JSON format
     summary        Emit a compact one-shot operational executive bundle summary
     hotspots       Rank graph nodes by combined fan-in and fan-out degree
+    sinks          Classify sink nodes into terminal, escape-only, or dead-end buckets
 
 OPTIONS:
     -h, --help       Print help information
@@ -352,6 +354,7 @@ where
         "edges" => edges_cmd::cmd_edges(rest),
         "summary" => summary_cmd::cmd_summary(rest),
         "hotspots" => hotspots_cmd::cmd_hotspots(rest),
+        "sinks" => sinks_cmd::cmd_sinks(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -481,6 +484,7 @@ mod tests {
         assert!(out.contains("edges"));
         assert!(out.contains("summary"));
         assert!(out.contains("hotspots"));
+        assert!(out.contains("sinks"));
     }
 
     #[test]
