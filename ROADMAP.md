@@ -310,3 +310,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M39.1 — Deterministic Node Fan-In / Fan-Out Hotspot Inspector (`taut hotspots`)**: Add a zero-dependency CLI command (`taut hotspots <BUNDLE.taut> [--top <N>] [--json]`) ranking graph nodes by combined in-degree + out-degree (with separate in/out counts) to surface routing bottlenecks and high-coupling hubs while asserting `idle_context_tokens = 0`.
 - [x] **M39.2 — Deterministic Dead-End & Sink Node Auditor (`taut sinks`)**: Add a zero-dependency CLI command (`taut sinks <BUNDLE.taut> [--fail-on-dead-end] [--json]`) classifying every node with zero outgoing `Node(_)` transitions into clean terminal sinks, escape-only sinks, or unguarded dead ends while asserting `idle_context_tokens = 0`.
 - [x] **M39.3 — Deterministic Self-Loop & Two-Cycle Detector (`taut loops`)**: Add a zero-dependency CLI command (`taut loops <BUNDLE.taut> [--fail-on-loop] [--json]`) enumerating direct self-loops (`u -> u`) and mutual 2-cycles (`u <-> v`) in deterministic sorted order for fast CI cycle triage while asserting `idle_context_tokens = 0`.
+
+---
+
+## Phase 40: v3.6 Structural Graph Metrics (Girth, Diameter & Bridges)
+
+- [ ] **M40.1 — Deterministic Shortest-Cycle / Girth Calculator (`taut girth`)**: Add a zero-dependency CLI command (`taut girth <BUNDLE.taut> [--json]`) computing the directed girth (minimum cycle length across all nodes via per-node BFS) and one witness shortest cycle, or `null` if acyclic, while asserting `idle_context_tokens = 0`.
+- [ ] **M40.2 — Deterministic Graph Diameter & Eccentricity Analyzer (`taut diameter`)**: Add a zero-dependency CLI command (`taut diameter <BUNDLE.taut> [--json]`) computing the directed graph diameter (longest finite shortest path between any ordered pair of reachable nodes), a witness pair `(from, to)`, and average finite shortest-path length while asserting `idle_context_tokens = 0`.
+- [ ] **M40.3 — Deterministic Bridge & Articulation-Point Auditor (`taut bridges`)**: Add a zero-dependency CLI command (`taut bridges <BUNDLE.taut> [--json]`) running Tarjan's undirected bridge and articulation-point algorithm on the underlying state graph to surface single-point-of-failure nodes and edges while asserting `idle_context_tokens = 0`.
