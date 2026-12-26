@@ -1,7 +1,39 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
-//! Skill manifest parser, static validator, graph/vector merger, and `.taut` emitter.
+//! Skill manifest parser, static validator, graph/vector merger, optimizer, and `.taut` emitter.
+
+pub mod extractor;
+pub mod formatter;
+pub mod manifest;
+pub mod merger;
+pub mod optimizer;
+pub mod pipeline;
+pub mod validator;
+
+pub use extractor::{
+    extract_bundle, split_bundle_by_skills, ExtractArtifact, ExtractError, ExtractSpec,
+    ExtractStats,
+};
+pub use formatter::{format_manifest, format_manifest_source, FormatOptions};
+pub use manifest::{
+    estimate_token_count, parse_manifest, ConditionSpec, EscapeActionSpec, EscapePolicySpec,
+    NodeSpec, ParseError, ShardSpec, SkillManifest, SkillMeta, TargetSpec, ToolSpec,
+    TransitionSpec, TriggerSpec,
+};
+pub use merger::{
+    merge_manifests, qualify_id, MergeError, MergedGraph, MergedHook, MergedNode, MergedShard,
+    MergedTool, MergedTransition, MergedTrigger, TriggerCollision,
+};
+pub use optimizer::{optimize_bundle, OptimizeArtifact, OptimizeConfig, OptimizeStats};
+pub use pipeline::{
+    compile_manifests, compile_sources, emit_bundle, CompileArtifact, CompileError, CompileOptions,
+    SymbolTable,
+};
+pub use validator::{
+    validate_manifest, validate_manifest_strict, DiagnosticCode, DiagnosticSeverity,
+    ValidationDiagnostic, ValidationError, ValidationReport,
+};
 
 use taut_format::{
     DEFAULT_COLLISION_THRESHOLD, MAX_SHARD_TOKENS, MAX_TOOLS_PER_NODE, MIN_SHARD_TOKENS,

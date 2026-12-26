@@ -1,0 +1,59 @@
+[skill]
+name = "billing_refund"
+version = "0.1.0"
+entry_node = "verify_invoice"
+
+[[triggers]]
+phrase = "refund customer billing invoice and reverse duplicate stripe charge"
+target_node = "verify_invoice"
+min_confidence = 0.50
+priority = 10
+
+[[shards]]
+id = "verify_shard"
+tokens = 36
+prompt = "Look up the customer invoice using lookup_invoice and verify refund eligibility. Store only invoice_id and eligible in state registers."
+
+[[shards]]
+id = "refund_shard"
+tokens = 36
+prompt = "Submit the verified invoice refund using submit_refund with the declared invoice_id register and record refund_id concisely."
+
+[[tools]]
+name = "lookup_invoice"
+side_effect = "read_only"
+schema = '{"type":"object","properties":{"invoice_id":{"type":"string"}},"required":["invoice_id"]}'
+
+[[tools]]
+name = "submit_refund"
+side_effect = "external_irreversible"
+schema = '{"type":"object","properties":{"invoice_id":{"type":"string"}},"required":["invoice_id"]}'
+
+[[nodes]]
+id = "verify_invoice"
+shard = "verify_shard"
+tools = ["lookup_invoice"]
+register_writes = ["invoice_id", "eligible"]
+max_retries = 1
+min_confidence = 0.70
+escape_action = "escalate_to_llm"
+
+[[nodes.transitions]]
+priority = 1
+condition = "tool_success"
+target = "node:issue_refund"
+
+[[nodes]]
+id = "issue_refund"
+shard = "refund_shard"
+tools = ["submit_refund"]
+register_reads = ["invoice_id", "eligible"]
+register_writes = ["refund_id"]
+max_retries = 0
+min_confidence = 0.75
+escape_action = "escalate_to_llm"
+
+[[nodes.transitions]]
+priority = 1
+condition = "always"
+target = "terminal"
