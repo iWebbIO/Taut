@@ -299,6 +299,6 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 
 ## Phase 38: v3.4 Node Lineage, Edge Export & Executive Summary (100+ Subcommands)
 
-- [ ] **M38.1 — Deterministic Node Ancestor & Descendant Inspector (`taut lineage`)**: Add a zero-dependency CLI command (`taut lineage <BUNDLE.taut> --node <ID> [--json]`) computing the exact sorted set of upstream ancestors and downstream descendants of a graph node via forward/reverse BFS while asserting `idle_context_tokens = 0`.
+- [x] **M38.1 — Deterministic Node Ancestor & Descendant Inspector (`taut lineage`)**: Add a zero-dependency CLI command (`taut lineage <BUNDLE.taut> --node <ID> [--json]`) computing the exact sorted set of upstream ancestors and downstream descendants of a graph node via forward/reverse BFS while asserting `idle_context_tokens = 0`.
 - [ ] **M38.2 — Deterministic Transition Edge Exporter (`taut edges`)**: Add a zero-dependency CLI command (`taut edges <BUNDLE.taut> [--format text|csv|json]`) exporting every directed transition edge (`from_node`, `to_target`, `condition_summary`) in deterministic sorted order for downstream graph pipelines.
 - [ ] **M38.3 — Deterministic Executive Bundle Summary (`taut summary`)**: Add a zero-dependency CLI command (`taut summary <BUNDLE.taut> [--json]`) emitting a compact one-shot operational summary (bundle name/version, bytes, nodes, tools, shards, vectors, entrypoints, terminal exits, and `idle_context_tokens = 0`).

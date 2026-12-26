@@ -45,6 +45,7 @@ mod graph_viz_cmd;
 mod grep_cmd;
 mod header_cmd;
 mod init_cmd;
+mod lineage_cmd;
 mod lint_triggers_cmd;
 mod lock_cmd;
 mod matrix_cmd;
@@ -210,6 +211,7 @@ COMMANDS:
     scc            Compute strongly connected components via deterministic Tarjan DFS
     topo           Compute deterministic Kahn topological order and layer depths
     density        Report graph edge density, branching factor, and isolated node count
+    lineage        Inspect upstream ancestors and downstream descendants of a graph node
 
 OPTIONS:
     -h, --help       Print help information
@@ -340,6 +342,7 @@ where
         "scc" => scc_cmd::cmd_scc(rest),
         "topo" => topo_cmd::cmd_topo(rest),
         "density" => density_cmd::cmd_density(rest),
+        "lineage" => lineage_cmd::cmd_lineage(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -465,6 +468,7 @@ mod tests {
         assert!(out.contains("scc"));
         assert!(out.contains("topo"));
         assert!(out.contains("density"));
+        assert!(out.contains("lineage"));
     }
 
     #[test]
