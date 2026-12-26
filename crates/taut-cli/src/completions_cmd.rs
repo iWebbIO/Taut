@@ -606,6 +606,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Detect direct self-loops and mutual 2-cycles in the state graph",
         flags: &["--fail-on-loop", "--json"],
     },
+    CommandSpec {
+        name: "girth",
+        summary: "Compute the shortest directed cycle length (girth) and witness cycle",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -831,7 +836,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 104);
+        assert_eq!(COMMAND_REGISTRY.len(), 105);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));

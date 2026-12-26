@@ -41,6 +41,7 @@ mod fleet_report_cmd;
 mod fmt_cmd;
 mod fuzz_route_cmd;
 mod gen_corpus_cmd;
+mod girth_cmd;
 mod graph_check_cmd;
 mod graph_viz_cmd;
 mod grep_cmd;
@@ -222,6 +223,7 @@ COMMANDS:
     hotspots       Rank graph nodes by combined fan-in and fan-out degree
     sinks          Classify sink nodes into terminal, escape-only, or dead-end buckets
     loops          Detect direct self-loops and mutual 2-cycles in the state graph
+    girth          Compute the shortest directed cycle length (girth) and witness cycle
 
 OPTIONS:
     -h, --help       Print help information
@@ -358,6 +360,7 @@ where
         "hotspots" => hotspots_cmd::cmd_hotspots(rest),
         "sinks" => sinks_cmd::cmd_sinks(rest),
         "loops" => loops_cmd::cmd_loops(rest),
+        "girth" => girth_cmd::cmd_girth(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -489,6 +492,7 @@ mod tests {
         assert!(out.contains("hotspots"));
         assert!(out.contains("sinks"));
         assert!(out.contains("loops"));
+        assert!(out.contains("girth"));
     }
 
     #[test]
