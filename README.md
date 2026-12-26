@@ -19,7 +19,7 @@ Compiled single-file skill bundles (`.taut`) and a runtime-first agent harness b
 | `crates/taut-router` | Deterministic local feature encoder, symmetric `int8` quantization, and zero-token hierarchical quantized routing engine |
 | `crates/taut-compiler` | `.taut.toml` manifest parser, canonical formatter, static graph/budget/cycle validator, multi-skill namespace merger with collision detection, dead-code bundle optimizer, skill extractor/splitter, deterministic `.taut` binary emitter, and adversarial manifest fuzz tests |
 | `crates/taut-runtime` | Deterministic `StateMachineExecutor`, runtime `ToolPolicy` side-effect/allowlist guard, typed `RegisterStore`, `JitContextAssembler`, `ContextPruner`, bounded `EscapeController`, NDJSON `ExecutionTrace`, and deterministic trace replay verifier |
-| `crates/taut-cli` | Single binary (`taut`) implementing 98 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `lint-triggers`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `attest-verify`, `doctor`, `compat`, `upgrade-check`, `catalog`, `registry-index`, `sbom`, `conflict-check`, `tool-overlap`, `budget-gate`, `perf-gate`, `compliance-gate`, `graph-check`, `graph-viz`, `register-audit`, `escape-audit`, `edge-audit`, `vector-audit`, `orphan-audit`, `repro-check`, `confidence-hist`, `risk-report`, `secret-scan`, `header`, `skills`, `compress-est`, `node-info`, `tool-info`, `stats`, `shard-info`, `checksum`, `grep`, `path`, `entrypoints`, `terminals`, `cycles`, `depth`, `degree`, `scc`, `topo`, `density`, `token-map`, `matrix`, `blast-radius`, `size-report`, `fleet-report`, `fingerprint`, `doc-gen`, `release-notes`, `badge`, `schema-audit`, `quant-audit`, `shard-audit`, `shard-dedup`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `scorecard`, `changelog`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `coverage`, `snapshot`, `run`, `sim`, `test`, `replay`, `trace-stats`, `trace-viz`, `trace-assert`, `trace-diff`, and `bench` |
+| `crates/taut-cli` | Single binary (`taut`) implementing 101 subcommands: `init`, `ci-init`, `migrate`, `fmt`, `check`, `lint-triggers`, `compile`, `decompile`, `merge`, `optimize`, `extract`, `patch`, `lock`, `sign`, `cosign`, `verify`, `attest-verify`, `doctor`, `compat`, `upgrade-check`, `catalog`, `registry-index`, `sbom`, `conflict-check`, `tool-overlap`, `budget-gate`, `perf-gate`, `compliance-gate`, `graph-check`, `graph-viz`, `register-audit`, `escape-audit`, `edge-audit`, `vector-audit`, `orphan-audit`, `repro-check`, `confidence-hist`, `risk-report`, `secret-scan`, `header`, `skills`, `compress-est`, `node-info`, `tool-info`, `stats`, `shard-info`, `checksum`, `grep`, `path`, `entrypoints`, `terminals`, `cycles`, `depth`, `degree`, `scc`, `topo`, `density`, `lineage`, `edges`, `summary`, `token-map`, `matrix`, `blast-radius`, `size-report`, `fleet-report`, `fingerprint`, `doc-gen`, `release-notes`, `badge`, `schema-audit`, `quant-audit`, `shard-audit`, `shard-dedup`, `policy-matrix`, `policy-diff`, `sarif`, `release-check`, `scorecard`, `changelog`, `completions`, `inspect`, `profile`, `dump`, `diff`, `route`, `explain-route`, `gen-corpus`, `audit-routing`, `tune-router`, `fuzz-route`, `coverage`, `snapshot`, `run`, `sim`, `test`, `replay`, `trace-stats`, `trace-viz`, `trace-assert`, `trace-diff`, and `bench` |
 
 ## Quickstart
 
@@ -56,7 +56,7 @@ cargo run -p taut-cli -- compile \
   examples/multi-skill/git_release.taut.toml \
   -o /tmp/multi-skill.taut \
   --name workspace-ops \
-  --version 3.3.0
+  --version 3.4.0
 
 cargo run -p taut-cli -- optimize /tmp/multi-skill.taut -o /tmp/multi-skill.opt.taut
 
@@ -571,6 +571,19 @@ cargo run -p taut-cli -- topo dist/workspace-ops.taut \
   --json
 
 cargo run -p taut-cli -- density dist/workspace-ops.taut \
+  --json
+```
+
+Inspect node ancestor/descendant lineage (`taut lineage`), export directed transition edges (`taut edges`), and print a one-shot executive bundle summary (`taut summary`):
+
+```bash
+cargo run -p taut-cli -- lineage dist/workspace-ops.taut \
+  --node 1 --json
+
+cargo run -p taut-cli -- edges dist/workspace-ops.taut \
+  --format csv
+
+cargo run -p taut-cli -- summary dist/workspace-ops.taut \
   --json
 ```
 

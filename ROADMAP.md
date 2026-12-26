@@ -302,3 +302,11 @@ Each milestone is scoped as an atomic ~1-hour engineering increment with clear a
 - [x] **M38.1 — Deterministic Node Ancestor & Descendant Inspector (`taut lineage`)**: Add a zero-dependency CLI command (`taut lineage <BUNDLE.taut> --node <ID> [--json]`) computing the exact sorted set of upstream ancestors and downstream descendants of a graph node via forward/reverse BFS while asserting `idle_context_tokens = 0`.
 - [x] **M38.2 — Deterministic Transition Edge Exporter (`taut edges`)**: Add a zero-dependency CLI command (`taut edges <BUNDLE.taut> [--format text|csv|json]`) exporting every directed transition edge (`from_node`, `to_target`, `condition_summary`) in deterministic sorted order for downstream graph pipelines.
 - [x] **M38.3 — Deterministic Executive Bundle Summary (`taut summary`)**: Add a zero-dependency CLI command (`taut summary <BUNDLE.taut> [--json]`) emitting a compact one-shot operational summary (bundle name/version, bytes, nodes, tools, shards, vectors, entrypoints, terminal exits, and `idle_context_tokens = 0`).
+
+---
+
+## Phase 39: v3.5 Bottleneck, Sink & Loop Triage
+
+- [ ] **M39.1 — Deterministic Node Fan-In / Fan-Out Hotspot Inspector (`taut hotspots`)**: Add a zero-dependency CLI command (`taut hotspots <BUNDLE.taut> [--top <N>] [--json]`) ranking graph nodes by combined in-degree + out-degree (with separate in/out counts) to surface routing bottlenecks and high-coupling hubs while asserting `idle_context_tokens = 0`.
+- [ ] **M39.2 — Deterministic Dead-End & Sink Node Auditor (`taut sinks`)**: Add a zero-dependency CLI command (`taut sinks <BUNDLE.taut> [--fail-on-dead-end] [--json]`) classifying every node with zero outgoing `Node(_)` transitions into clean terminal sinks, escape-only sinks, or unguarded dead ends while asserting `idle_context_tokens = 0`.
+- [ ] **M39.3 — Deterministic Self-Loop & Two-Cycle Detector (`taut loops`)**: Add a zero-dependency CLI command (`taut loops <BUNDLE.taut> [--fail-on-loop] [--json]`) enumerating direct self-loops (`u -> u`) and mutual 2-cycles (`u <-> v`) in deterministic sorted order for fast CI cycle triage while asserting `idle_context_tokens = 0`.
