@@ -45,6 +45,7 @@ mod graph_check_cmd;
 mod graph_viz_cmd;
 mod grep_cmd;
 mod header_cmd;
+mod hotspots_cmd;
 mod init_cmd;
 mod lineage_cmd;
 mod lint_triggers_cmd;
@@ -216,6 +217,7 @@ COMMANDS:
     lineage        Inspect upstream ancestors and downstream descendants of a graph node
     edges          Export every directed transition edge in text, CSV, or JSON format
     summary        Emit a compact one-shot operational executive bundle summary
+    hotspots       Rank graph nodes by combined fan-in and fan-out degree
 
 OPTIONS:
     -h, --help       Print help information
@@ -349,6 +351,7 @@ where
         "lineage" => lineage_cmd::cmd_lineage(rest),
         "edges" => edges_cmd::cmd_edges(rest),
         "summary" => summary_cmd::cmd_summary(rest),
+        "hotspots" => hotspots_cmd::cmd_hotspots(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -477,6 +480,7 @@ mod tests {
         assert!(out.contains("lineage"));
         assert!(out.contains("edges"));
         assert!(out.contains("summary"));
+        assert!(out.contains("hotspots"));
     }
 
     #[test]

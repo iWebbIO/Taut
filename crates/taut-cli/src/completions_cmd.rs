@@ -591,6 +591,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Emit a compact one-shot operational executive bundle summary",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "hotspots",
+        summary: "Rank graph nodes by combined fan-in and fan-out degree",
+        flags: &["--top", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -816,7 +821,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 101);
+        assert_eq!(COMMAND_REGISTRY.len(), 102);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
