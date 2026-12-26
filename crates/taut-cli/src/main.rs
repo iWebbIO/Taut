@@ -50,6 +50,7 @@ mod init_cmd;
 mod lineage_cmd;
 mod lint_triggers_cmd;
 mod lock_cmd;
+mod loops_cmd;
 mod matrix_cmd;
 mod migrate_cmd;
 mod node_info_cmd;
@@ -220,6 +221,7 @@ COMMANDS:
     summary        Emit a compact one-shot operational executive bundle summary
     hotspots       Rank graph nodes by combined fan-in and fan-out degree
     sinks          Classify sink nodes into terminal, escape-only, or dead-end buckets
+    loops          Detect direct self-loops and mutual 2-cycles in the state graph
 
 OPTIONS:
     -h, --help       Print help information
@@ -355,6 +357,7 @@ where
         "summary" => summary_cmd::cmd_summary(rest),
         "hotspots" => hotspots_cmd::cmd_hotspots(rest),
         "sinks" => sinks_cmd::cmd_sinks(rest),
+        "loops" => loops_cmd::cmd_loops(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -485,6 +488,7 @@ mod tests {
         assert!(out.contains("summary"));
         assert!(out.contains("hotspots"));
         assert!(out.contains("sinks"));
+        assert!(out.contains("loops"));
     }
 
     #[test]

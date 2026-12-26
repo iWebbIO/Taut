@@ -601,6 +601,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Classify sink nodes into terminal, escape-only, or dead-end buckets",
         flags: &["--fail-on-dead-end", "--json"],
     },
+    CommandSpec {
+        name: "loops",
+        summary: "Detect direct self-loops and mutual 2-cycles in the state graph",
+        flags: &["--fail-on-loop", "--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -826,7 +831,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 103);
+        assert_eq!(COMMAND_REGISTRY.len(), 104);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
