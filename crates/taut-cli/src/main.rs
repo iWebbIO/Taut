@@ -84,6 +84,7 @@ mod size_report_cmd;
 mod skills_cmd;
 mod snapshot_cmd;
 mod stats_cmd;
+mod summary_cmd;
 mod terminals_cmd;
 mod test_cmd;
 mod token_map_cmd;
@@ -214,6 +215,7 @@ COMMANDS:
     density        Report graph edge density, branching factor, and isolated node count
     lineage        Inspect upstream ancestors and downstream descendants of a graph node
     edges          Export every directed transition edge in text, CSV, or JSON format
+    summary        Emit a compact one-shot operational executive bundle summary
 
 OPTIONS:
     -h, --help       Print help information
@@ -346,6 +348,7 @@ where
         "density" => density_cmd::cmd_density(rest),
         "lineage" => lineage_cmd::cmd_lineage(rest),
         "edges" => edges_cmd::cmd_edges(rest),
+        "summary" => summary_cmd::cmd_summary(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -473,6 +476,7 @@ mod tests {
         assert!(out.contains("density"));
         assert!(out.contains("lineage"));
         assert!(out.contains("edges"));
+        assert!(out.contains("summary"));
     }
 
     #[test]

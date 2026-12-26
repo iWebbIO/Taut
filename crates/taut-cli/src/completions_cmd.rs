@@ -586,6 +586,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Export every directed transition edge in text, CSV, or JSON format",
         flags: &["--format", "--json"],
     },
+    CommandSpec {
+        name: "summary",
+        summary: "Emit a compact one-shot operational executive bundle summary",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -811,7 +816,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 100);
+        assert_eq!(COMMAND_REGISTRY.len(), 101);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
