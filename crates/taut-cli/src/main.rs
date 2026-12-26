@@ -26,6 +26,7 @@ mod decompile_cmd;
 mod degree_cmd;
 mod density_cmd;
 mod depth_cmd;
+mod diameter_cmd;
 mod diff_cmd;
 mod doc_gen_cmd;
 mod doctor_cmd;
@@ -224,6 +225,7 @@ COMMANDS:
     sinks          Classify sink nodes into terminal, escape-only, or dead-end buckets
     loops          Detect direct self-loops and mutual 2-cycles in the state graph
     girth          Compute the shortest directed cycle length (girth) and witness cycle
+    diameter       Compute directed graph diameter, witness pair, and average shortest path
 
 OPTIONS:
     -h, --help       Print help information
@@ -361,6 +363,7 @@ where
         "sinks" => sinks_cmd::cmd_sinks(rest),
         "loops" => loops_cmd::cmd_loops(rest),
         "girth" => girth_cmd::cmd_girth(rest),
+        "diameter" => diameter_cmd::cmd_diameter(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -493,6 +496,7 @@ mod tests {
         assert!(out.contains("sinks"));
         assert!(out.contains("loops"));
         assert!(out.contains("girth"));
+        assert!(out.contains("diameter"));
     }
 
     #[test]

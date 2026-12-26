@@ -611,6 +611,11 @@ pub const COMMAND_REGISTRY: &[CommandSpec] = &[
         summary: "Compute the shortest directed cycle length (girth) and witness cycle",
         flags: &["--json"],
     },
+    CommandSpec {
+        name: "diameter",
+        summary: "Compute directed graph diameter, witness pair, and average shortest path",
+        flags: &["--json"],
+    },
 ];
 
 pub fn cmd_completions(args: &[String]) -> Result<String, String> {
@@ -836,7 +841,7 @@ mod tests {
             );
             assert!(!spec.summary.is_empty());
         }
-        assert_eq!(COMMAND_REGISTRY.len(), 105);
+        assert_eq!(COMMAND_REGISTRY.len(), 106);
 
         let bash = render_completions(CompletionTarget::Bash);
         assert!(bash.contains("_taut_completions()"));
