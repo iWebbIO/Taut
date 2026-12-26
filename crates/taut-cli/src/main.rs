@@ -6,6 +6,7 @@ mod audit_routing_cmd;
 mod badge_cmd;
 mod bench_cmd;
 mod blast_radius_cmd;
+mod bridges_cmd;
 mod budget_gate_cmd;
 mod catalog_cmd;
 mod changelog_cmd;
@@ -226,6 +227,7 @@ COMMANDS:
     loops          Detect direct self-loops and mutual 2-cycles in the state graph
     girth          Compute the shortest directed cycle length (girth) and witness cycle
     diameter       Compute directed graph diameter, witness pair, and average shortest path
+    bridges        Audit undirected bridges and articulation points in the state graph
 
 OPTIONS:
     -h, --help       Print help information
@@ -364,6 +366,7 @@ where
         "loops" => loops_cmd::cmd_loops(rest),
         "girth" => girth_cmd::cmd_girth(rest),
         "diameter" => diameter_cmd::cmd_diameter(rest),
+        "bridges" => bridges_cmd::cmd_bridges(rest),
         other => Err(format!(
             "unknown command '{other}'. Run 'taut --help' for usage."
         )),
@@ -497,6 +500,7 @@ mod tests {
         assert!(out.contains("loops"));
         assert!(out.contains("girth"));
         assert!(out.contains("diameter"));
+        assert!(out.contains("bridges"));
     }
 
     #[test]
